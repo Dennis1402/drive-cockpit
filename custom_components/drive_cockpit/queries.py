@@ -324,28 +324,33 @@ def _thin(points: list[Any], most: int) -> list[Any]:
 
 
 async def _ways(db: Database, car: int, drives: list[int], since: datetime | None) -> dict[int, list[list[int]]]:
-    """The shape of each drive in a square of 100 by 100, without saying where it is."""
+    """The shape and speed of each drive in a square of 100 by 100, without saying where it is."""
     if not drives:
         return {}
     rows = await db.fetch(
-        """SELECT drive_id AS id, latitude::float8 AS lat, longitude::float8 AS lon FROM positions
+        """SELECT drive_id AS id, latitude::float8 AS lat, longitude::float8 AS lon, coalesce(speed, 0) AS speed
+        FROM positions
         WHERE car_id = $1 AND ideal_battery_range_km IS NOT NULL AND date >= $2 AND drive_id = ANY($3::int[])
         ORDER BY drive_id, date""",
         car,
         since,
         drives,
     )
-    ways: dict[int, list[tuple[float, float]]] = {}
+    ways: dict[int, list[tuple[float, float, int]]] = {}
     for row in rows:
-        ways.setdefault(row["id"], []).append((row["lon"] * math.cos(math.radians(row["lat"])), -row["lat"]))
+        ways.setdefault(row["id"], []).append(
+            (row["lon"] * math.cos(math.radians(row["lat"])), -row["lat"], row["speed"])
+        )
     shapes = {}
     for drive, points in ways.items():
-        left, top = min(x for x, _ in points), min(y for _, y in points)
-        width, height = max(x for x, _ in points) - left, max(y for _, y in points) - top
+        left, top = min(p[0] for p in points), min(p[1] for p in points)
+        width, height = max(p[0] for p in points) - left, max(p[1] for p in points) - top
         scale = 100 / max(width, height, 1e-6)
         # Centred, because most drives are wider than high or the other way round.
         left, top = left - (100 / scale - width) / 2, top - (100 / scale - height) / 2
-        shapes[drive] = [[round((x - left) * scale), round((y - top) * scale)] for x, y in _thin(points, 60)]
+        shapes[drive] = [
+            [round((x - left) * scale), round((y - top) * scale), speed] for x, y, speed in _thin(points, 60)
+        ]
     return shapes
 
 

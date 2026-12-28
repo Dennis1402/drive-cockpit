@@ -27,20 +27,20 @@ const TEXT = {
     tempF: (d) => ` Blasse Säulen beruhen auf weniger als ${d}.`,
     keys: { km: "Strecke", wh: "Verbrauch", eur: "Kosten", kwh: "Energie" },
     forKwh: (e, p) => `für ${e}${p ? `, das sind ${p}` : ""}`, inTotal: "insgesamt geladen",
-    monthW: "Ohne Verluste beim Stehen und Laden.", monthE: "Rot ist der Schnelllader, hell das langsame Laden.",
+    monthW: "Ohne Verluste beim Stehen und Laden.", monthE: "Orange ist der Schnelllader, grün das langsame Laden.",
     per100: (c, u) => `${c} pro 100 ${u}`,
     unpriced: (n) => ` ${n === 1 ? "Eine Ladung hat" : `${n} Ladungen haben`} in TeslaMate noch keinen Preis.`,
     priceT: "Preis pro kWh", priceW: "Gerechnet mit der Energie, die im Akku ankommt. Beim Laden geht etwas verloren, die Säule zeigt deshalb mehr an.", noPrice: "ohne Preis", inCharges: (e, n) => `${e} in ${n} ${n === 1 ? "Ladung" : "Ladungen"}`,
     fast: "Andere Schnelllader", other: "Andere Orte",
     curveT: (n) => (n ? `Unter 20\u00a0% lädt er rund ${n}-mal so schnell wie bei 80\u00a0%` : "Ladeleistung am Schnelllader"),
-    curveP: (k, l) => `Leistung am Schnelllader nach Akkustand. Rot ist der geglättete Durchschnitt, die helle Linie der Bestwert mit ${k} kW bei ${l}\u00a0%.`,
+    curveP: (k, l) => `Leistung am Schnelllader nach Akkustand. Orange ist der geglättete Durchschnitt, die helle Linie der Bestwert mit ${k} kW bei ${l}\u00a0%.`,
     rangeFull: "mit vollem Akku", kept: (p, m) => (p >= 0.5 ? `${fmtPct(p, "de")}\u00a0% weniger als vor ${m} ${m === 1 ? "Monat" : "Monaten"}` : `seit ${m} ${m === 1 ? "Monat" : "Monaten"} stabil`),
     battT: "Reichweite Woche für Woche", battW: (a, b) => `Hochgerechnet auf voll geladen, aus deinen Ladungen. Die Achse zeigt nur ${a} bis ${b}, sonst wäre die Veränderung kaum zu sehen.`,
     usable: "Nutzbar, geschätzt", idle: "Verlust pro Tag im Stand", cycles: "Volle Ladungen bisher", noBatt: "Dafür braucht es Ladedaten aus mindestens drei Wochen.", noDrives: "Hier erscheinen deine Fahrten, sobald TeslaMate die erste aufgezeichnet hat.", noCharges: "Hier erscheinen deine Ladungen, sobald TeslaMate die erste aufgezeichnet hat.",
     openDrive: "Strecke zeigen", map: "Karte", line: "Linie", close: "Schließen", noRoute: "Zu dieser Fahrt gibt es keine Punkte.", topSpeed: "Spitze",
-    routeP: "Weiß ist langsam, rot ist schnell.",
+    routeP: "Violett ist langsam, gelb ist schnell.",
     openCharge: "Ladekurve zeigen", bySoc: "Nach Akkustand", byTime: "Nach Zeit", noCurve: "Zu dieser Ladung gibt es keine Messwerte.", fastOne: "Schnelllader", otherOne: "Anderer Ort",
-    curveSoc: "Ladeleistung in kW nach Akkustand.", curveTime: "Ladeleistung in kW im Verlauf der Ladung.", curveMean: " Rot ist diese Ladung, hell dein Durchschnitt am Schnelllader.",
+    curveSoc: "Ladeleistung in kW nach Akkustand.", curveTime: "Ladeleistung in kW im Verlauf der Ladung.", curveMean: " Orange ist diese Ladung, hell dein Durchschnitt am Schnelllader.",
     peak: "höchste Leistung", mean: "im Schnitt", gained: "Reichweite dazu", outsideT: "draußen",
     photo: "Foto", photoT: "Foto von deinem Auto",
     photoP: "Am besten ist das ganze Auto im Bild, von der Seite oder schräg. Das Foto bleibt in deinem Home Assistant. Aufnahmeort und Datum werden entfernt.",
@@ -82,20 +82,20 @@ const TEXT = {
     tempF: (d) => ` Pale columns cover less than ${d}.`,
     keys: { km: "Distance", wh: "Usage", eur: "Cost", kwh: "Energy" },
     forKwh: (e, p) => `for ${e}${p ? `, that is ${p}` : ""}`, inTotal: "charged in total",
-    monthW: "Without losses while parked or charging.", monthE: "Red is fast charging, light is slow charging.",
+    monthW: "Without losses while parked or charging.", monthE: "Orange is fast charging, green is slow charging.",
     per100: (c, u) => `${c} per 100 ${u}`,
     unpriced: (n) => ` ${n === 1 ? "One charge has" : `${n} charges have`} no price in TeslaMate yet.`,
     priceT: "Price per kWh", priceW: "Based on the energy that reaches the battery. Some is lost while charging, so the charger shows more.", noPrice: "no price", inCharges: (e, n) => `${e} in ${n} ${n === 1 ? "charge" : "charges"}`,
     fast: "Other fast chargers", other: "Other places",
     curveT: (n) => (n ? `Below 20% it charges about ${n} times as fast as at 80%` : "Power at the fast charger"),
-    curveP: (k, l) => `Fast-charging power by battery level. Red is the smoothed average, the light line is the best with ${k} kW at ${l}%.`,
+    curveP: (k, l) => `Fast-charging power by battery level. Orange is the smoothed average, the light line is the best with ${k} kW at ${l}%.`,
     rangeFull: "with a full battery", kept: (p, m) => (p >= 0.5 ? `${fmtPct(p, "en")}% less than ${m} ${m === 1 ? "month" : "months"} ago` : `stable for ${m} ${m === 1 ? "month" : "months"}`),
     battT: "Range week by week", battW: (a, b) => `Projected to a full charge, from your charges. The axis only shows ${a} to ${b}, or the change would be hard to see.`,
     usable: "Usable, estimated", idle: "Lost per day parked", cycles: "Full charges so far", noBatt: "This needs charging data from at least three weeks.", noDrives: "Your drives appear here as soon as TeslaMate has recorded the first one.", noCharges: "Your charges appear here as soon as TeslaMate has recorded the first one.",
     openDrive: "Show route", map: "Map", line: "Line", close: "Close", noRoute: "This drive has no recorded points.", topSpeed: "top speed",
-    routeP: "White is slow, red is fast.",
+    routeP: "Violet is slow, yellow is fast.",
     openCharge: "Show charging curve", bySoc: "By battery level", byTime: "By time", noCurve: "This charge has no recorded values.", fastOne: "Fast charger", otherOne: "Other place",
-    curveSoc: "Charging power in kW by battery level.", curveTime: "Charging power in kW over the course of the charge.", curveMean: " Red is this charge, light is your fast-charging average.",
+    curveSoc: "Charging power in kW by battery level.", curveTime: "Charging power in kW over the course of the charge.", curveMean: " Orange is this charge, light is your fast-charging average.",
     peak: "peak power", mean: "on average", gained: "range added", outsideT: "outside",
     photo: "Photo", photoT: "Photo of your car",
     photoP: "It works best with the whole car in view, from the side or at an angle. The photo stays in your Home Assistant. Its location and date are removed.",
@@ -150,8 +150,11 @@ const DRAWN = {
 };
 
 const CSS = `
-:host{display:block;min-height:100vh;background:#0d1412;color-scheme:dark;--night:#0d1412;--moss:#15201c;--line:#2a3933;--ink:#eef3ef;--dim:#a9b7b0;--red:#ff4b38;--beam:#d5e6ee;--leaf:#a9ae62}
+:host{display:block;min-height:100vh;background:#0d1412;color-scheme:dark;--night:#0d1412;--moss:#15201c;--line:#2a3933;--ink:#eef3ef;--dim:#a9b7b0;--red:#ff4b38;--beam:#d5e6ee;--tail:#ff6f61;--port:#2bc0a0;--turn:#ffab3d;--lamp:#62bdff}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+/* The colours are the car's own lights: tail light, charge port, turn signal, headlight. Each view stands in one of them. */
+.app{--tone:var(--turn);--ground:#0d1412;--rule:#2a3933;background:var(--night);min-height:100vh}.app.wide[data-tab=now]{--ground:#15201c}.app[data-tab=drive]{--tone:var(--tail);--ground:#19101a;--rule:#3a2a3a}.app[data-tab=charge]{--tone:var(--port);--ground:#0b1a14;--rule:#23412f}.app[data-tab=batt]{--tone:var(--lamp);--ground:#0b1624;--rule:#22364d}
+.app:not(.wide){background:var(--ground)}.panes{--line:var(--rule)}.tabs{--line:var(--rule)}
 .app{color:var(--ink);font:400 16px/1.45 "Drive Cockpit Saira",system-ui,sans-serif;-webkit-text-size-adjust:100%;--pad:20px;--foot:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));--top:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px))}
 h1,h2,h3,p,dl,dd{margin:0}b{font-weight:600}h2{font-size:21px;line-height:1.2;font-weight:600}h3{font-size:20px;line-height:1.25;font-weight:600}
 button{font:500 16px/1 "Drive Cockpit Saira",system-ui,sans-serif;color:var(--ink);background:none;border:1px solid var(--line);min-height:44px;padding:0 16px;border-radius:6px;cursor:pointer}
@@ -181,45 +184,46 @@ button:hover{border-color:var(--dim)}button:focus-visible{outline:3px solid var(
 .rng{text-align:right;color:var(--dim);line-height:1.3}.rng b{display:block;font-size:28px;line-height:1.1;color:var(--ink);font-style:italic}.bare .big,.bare .bat{display:none}
 /* the battery is a strip of light, as on the car itself */
 .bat{position:relative;height:5px;margin:24px calc(var(--pad)*-1) 0;background:rgba(213,230,238,.13)}
-.bat i{position:absolute;inset:0 auto 0 0;width:0;border-radius:0 3px 3px 0;background:linear-gradient(90deg,rgba(213,230,238,.35),#fff);box-shadow:0 0 22px 1px rgba(213,230,238,.5),0 0 5px rgba(255,255,255,.7);transition:width .8s}
+.bat i{position:absolute;inset:0 auto 0 0;width:0;border-radius:0 3px 3px 0;background:linear-gradient(90deg,#2467b8,#62bdff 55%,#eef9ff);box-shadow:0 0 24px 2px rgba(98,189,255,.55),0 0 5px rgba(255,255,255,.6);transition:width .8s}
 .bat.low i{background:linear-gradient(90deg,rgba(255,75,56,.4),#ff7a68);box-shadow:0 0 22px 1px rgba(255,75,56,.6)}
-.charging .bat i{background:linear-gradient(90deg,rgba(169,174,98,.4),#d9deA0);box-shadow:0 0 22px 1px rgba(169,174,98,.6);overflow:hidden}
+.charging .bat i{background:linear-gradient(90deg,#12614f,#2bc0a0 60%,#d6fff3);box-shadow:0 0 24px 2px rgba(43,192,160,.6);overflow:hidden}
 .charging .bat i::after{content:"";position:absolute;inset:0;width:34%;background:linear-gradient(90deg,transparent,#fff,transparent);animation:run 2.2s linear infinite}@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
 /* the views */
 .panes{container-type:inline-size;padding:0 var(--pad) calc(92px + var(--foot))}.pane{display:grid;grid-template-columns:minmax(0,1fr);gap:44px;padding-top:30px}.pane:focus{outline:0}
 .block>.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}.block>.top+*{margin-top:10px}
 .why{width:44px;padding:0;flex:none;border-color:transparent;color:var(--dim);margin-right:-12px}.why span{display:block;width:24px;height:24px;margin:auto;border:1.5px solid currentColor;border-radius:50%;font-size:14px;line-height:21px}.why[aria-expanded=true],.why:hover{color:var(--ink)}.why:hover,.menu:hover{border-color:transparent}
-.lead{margin-top:0}.huge{font-size:clamp(58px,17cqw,84px);line-height:.95}.huge+p{margin-top:8px}
+.lead{margin-top:0}.huge{font-size:clamp(58px,17cqw,84px);line-height:.95;color:var(--tone)}.huge+p{margin-top:8px}
 .trail{width:calc(100% + var(--pad)*2);margin-left:calc(var(--pad)*-1);height:auto;display:block}
 .list{list-style:none;margin:0;padding:0}.list li+li{border-top:1px solid var(--line)}
 .row{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:0 14px;align-items:center;width:100%;min-height:80px;padding:10px 0;border:0;border-radius:0;text-align:left;font-weight:400;line-height:1.35}
 .row svg{width:60px;height:60px;display:block;overflow:visible}.row b{font-size:20px;font-style:italic;line-height:1.2}.row small{display:block;font-size:14px;color:var(--dim)}.row>span{overflow-wrap:anywhere}.row>em{font-style:normal;font-size:15px;white-space:nowrap}
 .row:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.more{width:100%;margin-top:6px}
-.sums{width:100%;border-collapse:collapse}.sums th{font-weight:400;color:var(--dim);text-align:left;font-size:15px;padding:0 0 6px}.sums td,.sums tbody th{border-top:1px solid var(--line);padding:10px 0;vertical-align:baseline}.sums td,.sums thead th+th{text-align:right;white-space:nowrap;padding-left:12px}.sums td:nth-child(2){font-size:21px;font-weight:600;font-style:italic}.sums td:last-child{color:var(--dim)}.sums tbody th{font-size:16px}.sums thead th:nth-child(2){color:var(--ink)}
+.sums{width:100%;border-collapse:collapse}.sums th{font-weight:400;color:var(--dim);text-align:left;font-size:15px;padding:0 0 6px}.sums td,.sums tbody th{border-top:1px solid var(--line);padding:10px 0;vertical-align:baseline}.sums td,.sums thead th+th{text-align:right;white-space:nowrap;padding-left:12px}.sums .c0{color:var(--tail)}.sums .c1{color:var(--port)}.sums .c2{color:var(--turn)}.sums .c3{color:var(--lamp)}.sums td:nth-child(2){font-size:21px;font-weight:600;font-style:italic}.sums td:last-child{color:var(--dim)}.sums tbody th{font-size:16px}.sums thead th:nth-child(2){color:var(--ink)}
 .spec div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;align-items:baseline}.spec div+div{border-top:1px solid var(--line)}.spec dt{color:var(--dim)}.spec dd{font-weight:600;text-align:right}.spec small{display:block;font-weight:400;color:var(--dim);font-size:14px}
 .keys{flex-wrap:nowrap}.keys button{padding:0 14px;font-size:15px;min-height:44px}
 .foot{font-size:14px;color:var(--dim);border-top:1px solid var(--line);padding-top:18px;margin-top:52px}.msg{padding-top:34px;max-width:60ch}.msg button{margin-top:16px}
 /* the bar at the bottom, or on top beside the car */
-.tabs{position:fixed;z-index:4;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#101815;border-top:1px solid var(--line);padding-bottom:var(--foot)}
+.tabs{position:fixed;z-index:4;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--ground) 92%,#fff);border-top:1px solid var(--line);padding-bottom:var(--foot)}
+.tabs button:nth-child(1){--tone:var(--turn)}.tabs button:nth-child(2){--tone:var(--tail)}.tabs button:nth-child(3){--tone:var(--port)}.tabs button:nth-child(4){--tone:var(--lamp)}.tabs button svg{color:var(--tone)}
 .tabs button{position:relative;border:0;border-radius:0;min-height:62px;padding:9px 0 7px;font-size:13px;color:var(--dim);display:grid;justify-items:center;gap:5px;align-content:center}.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.tabs button[aria-selected=true]{color:var(--ink)}.tabs button::before{content:"";position:absolute;top:-1px;left:50%;width:0;height:3px;border-radius:0 0 3px 3px;background:#fff;box-shadow:0 0 14px 1px rgba(213,230,238,.7);transform:translateX(-50%);opacity:0;transition:width .22s,opacity .22s}.tabs button[aria-selected=true]::before{width:38px;opacity:1}.tabs button:focus-visible{outline-offset:-4px}
+.tabs button[aria-selected=true]{color:var(--ink)}.tabs button::before{content:"";position:absolute;top:-1px;left:50%;width:0;height:3px;border-radius:0 0 3px 3px;background:var(--tone);box-shadow:0 0 16px 2px color-mix(in srgb,var(--tone) 70%,transparent);transform:translateX(-50%);opacity:0;transition:width .22s,opacity .22s}.tabs button[aria-selected=true]::before{width:38px;opacity:1}.tabs button:focus-visible{outline-offset:-4px}
 /* phone: away from "now" the car makes room */
-.app:not(.wide):not([data-tab=now]) .cock{position:sticky;top:0;z-index:3;background:var(--night);border-bottom:1px solid var(--line)}
+.app:not(.wide):not([data-tab=now]) .cock{position:sticky;top:0;z-index:3;background:var(--ground);border-bottom:1px solid var(--rule)}
 .app:not(.wide):not([data-tab=now]) :is(.pick,.car,.read,.head p){display:none}.app:not(.wide):not([data-tab=now]) .head{align-items:center;padding-top:calc(8px + var(--top));padding-bottom:8px}.app:not(.wide):not([data-tab=now]) .head h1{font-size:24px}.app:not(.wide):not([data-tab=now]) .who{align-items:center}.app:not(.wide):not([data-tab=now]) .menu{margin-top:0}
 .app:not(.wide):not([data-tab=now]) .state{display:flex;gap:8px;align-items:baseline}
 /* computer: the car stays, the views scroll beside it */
 .wide{--pad:36px}.wide .page{display:grid;grid-template-columns:minmax(400px,43%) minmax(0,1fr);align-items:start}
 .wide .cock{position:sticky;top:0;height:100vh;display:flex;flex-direction:column}.wide .head{padding-top:30px}.wide .head h1{font-size:46px}.wide .car{flex:none;margin-top:auto}.wide .car.drawn{margin-top:auto}.wide .read{margin-bottom:auto;padding-bottom:30px}.wide .cock{overflow:hidden auto;scrollbar-width:none}.wide .ctl.car-ctl{margin-top:28px}
-.wide .panes{background:var(--moss);min-height:100vh;padding:0 clamp(28px,5cqw,64px) 60px}.wide .panes>*{max-width:760px;margin-inline:auto}.wide .trail{width:100%;margin-left:0}
-.wide .tabs{position:sticky;top:0;bottom:auto;background:var(--moss);border-top:0;border-bottom:1px solid var(--line);padding:0;grid-template-columns:repeat(4,auto);justify-content:start;gap:4px;margin-bottom:0}.wide .tabs button{display:flex;align-items:center;gap:8px;min-height:68px;padding:0 18px 0 0;font-size:16px;margin-right:14px}.wide .tabs svg{width:22px;height:22px}.wide .tabs button::before{top:auto;bottom:-1px;left:0;transform:none;border-radius:3px 3px 0 0}.wide .tabs button[aria-selected=true]::before{width:calc(100% - 18px)}
+.wide .panes{background:var(--ground);transition:background .3s;min-height:100vh;padding:0 clamp(28px,5cqw,64px) 60px}.wide .panes>*{max-width:760px;margin-inline:auto}.wide .trail{width:100%;margin-left:0}
+.wide .tabs{position:sticky;top:0;bottom:auto;background:var(--ground);transition:background .3s;border-top:0;border-bottom:1px solid var(--line);padding:0;grid-template-columns:repeat(4,auto);justify-content:start;gap:4px;margin-bottom:0}.wide .tabs button{display:flex;align-items:center;gap:8px;min-height:68px;padding:0 18px 0 0;font-size:16px;margin-right:14px}.wide .tabs svg{width:22px;height:22px}.wide .tabs button::before{top:auto;bottom:-1px;left:0;transform:none;border-radius:3px 3px 0 0}.wide .tabs button[aria-selected=true]::before{width:calc(100% - 18px)}
 @container (min-width:640px){.pair{display:grid;grid-template-columns:1fr 1fr;gap:0 36px}.pair li+li{border-top:0}}
 .fig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}.fig p{color:var(--dim);line-height:1.35}.fig b{display:block;font-size:30px;line-height:1.05;font-weight:500;font-stretch:85%;font-style:italic;color:var(--ink)}
 .cols{display:flex;align-items:flex-end;gap:clamp(4px,1cqw,12px);height:220px}
 .cols div{flex:1;max-width:130px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:14px;line-height:1.2}.cols .weak i{opacity:.4}
-.block>.cols{margin-top:20px}.cols i{display:block;border-radius:3px 3px 0 0;margin-top:6px;transition:height .45s;-webkit-mask:linear-gradient(#000 3px,rgba(0,0,0,.72) 3px,rgba(0,0,0,.2));mask:linear-gradient(#000 3px,rgba(0,0,0,.72) 3px,rgba(0,0,0,.2))}.cols i+i{margin-top:2px;border-radius:0}.cols span{color:var(--dim);margin-top:8px;font-size:13px}.cols em{font-weight:600;font-style:italic;font-stretch:80%}
+.block>.cols{margin-top:20px}.cols+.note{margin-top:14px}.cols i{display:block;border-radius:3px 3px 0 0;margin-top:6px;transition:height .45s;-webkit-mask:linear-gradient(#000 3px,rgba(0,0,0,.88) 3px,rgba(0,0,0,.38));mask:linear-gradient(#000 3px,rgba(0,0,0,.88) 3px,rgba(0,0,0,.38))}.cols i+i{margin-top:2px;border-radius:0}.cols span{color:var(--dim);margin-top:8px;font-size:13px}.cols em{font-weight:600;font-style:italic;font-stretch:80%}
 .cols.many{gap:3px;font-size:12px}.cols.many div{font-size:12px}.cols.many span{font-size:11px}
 .op div{padding:11px 0}.op div+div{border-top:1px solid var(--line)}.op p{display:flex;justify-content:space-between;gap:12px}.op p b:first-child{overflow-wrap:anywhere}.op p b+b{white-space:nowrap}
-.op i{display:block;height:5px;border-radius:0 3px 3px 0;margin:7px 0 4px;background:linear-gradient(90deg,rgba(213,230,238,.3),var(--beam))}.op .best i{background:linear-gradient(90deg,rgba(169,174,98,.4),#d9dea0);box-shadow:0 0 14px rgba(169,174,98,.45)}.op small{color:var(--dim);font-size:14px}
+.op i{display:block;height:5px;border-radius:0 3px 3px 0;margin:7px 0 4px;color:var(--port);background:linear-gradient(90deg,color-mix(in srgb,currentColor 35%,transparent),currentColor);box-shadow:0 0 14px color-mix(in srgb,currentColor 40%,transparent)}.op small{color:var(--dim);font-size:14px}
 .plot{display:block;width:100%;font-size:13px;touch-action:pan-y}.plot text{fill:var(--dim)}.plot .hot{fill:var(--ink);font-weight:600;font-size:15px}
 dialog{width:min(900px,100vw);max-width:none;max-height:none;height:min(760px,100dvh);margin:auto;padding:0;border:0;border-radius:10px;background:var(--moss);color:var(--ink);font:400 16px/1.5 "Drive Cockpit Saira",system-ui,sans-serif}dialog::backdrop{background:rgba(5,9,8,.75)}
 .dlg .note{font-size:14px}.dlg{display:flex;flex-direction:column;height:100%;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));gap:12px}.dlg header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
@@ -277,14 +281,14 @@ const HTML = (t) => `<style>${CSS}</style><div class="app" id="app" data-tab="no
 <dialog id="ed" aria-labelledby="et"><div class="dlg edit"><header><h3 id="et">${t.photoT}</h3><button id="ec">${t.close}</button></header><div id="eb" style="display:contents"></div><p class="note" id="ex" role="alert" hidden></p></div>
 <input type="file" id="ef" accept="image/*" hidden></dialog>`;
 
-const TEMP_COLORS = [[-10, 140, 198, 232], [0, 163, 205, 223], [10, 185, 195, 154], [17, 169, 174, 98], [25, 211, 149, 90], [35, 255, 75, 56]];
+const TEMP_COLORS = [[-10, 92, 160, 255], [0, 98, 200, 240], [10, 72, 205, 165], [17, 158, 212, 92], [25, 255, 190, 64], [35, 255, 92, 72]];
 const tempColor = (v) => {
-  if (v <= -10) return "rgb(140,198,232)";
+  if (v <= -10) return "rgb(92,160,255)";
   for (let i = 1; i < TEMP_COLORS.length; i++) {
     const [a, b] = [TEMP_COLORS[i - 1], TEMP_COLORS[i]];
     if (v <= b[0]) { const f = (v - a[0]) / (b[0] - a[0]); return `rgb(${[1, 2, 3].map((k) => Math.round(a[k] + (b[k] - a[k]) * f)).join(",")})`; }
   }
-  return "rgb(255,75,56)";
+  return "rgb(255,92,72)";
 };
 // The frame that a photo is cropped to, and how a light looks: colour stops from the middle outwards.
 const FRAME = 1610 / 1320;
@@ -294,7 +298,15 @@ const GLOW = {
 };
 const glow = (kind, points, size, ratio) => points.map(([x, y]) => `radial-gradient(ellipse ${size}% ${size * ratio}% at ${x}% ${y}%,${GLOW[kind]})`).join(",");
 const darken = (dim) => (dim ? `brightness(${1 - dim}) saturate(${1 - dim * 0.4})` : "");
-const speedColor = (f, a = 1) => `rgba(255,${Math.round(255 - 180 * f)},${Math.round(255 - 199 * f)},${a})`;
+// From rare or slow to often or fast: violet, red, yellow. Brighter at every step, so it also reads without colour.
+const HEAT = [[112, 88, 235], [226, 66, 140], [255, 111, 82], [255, 183, 66], [255, 246, 190]];
+const heat = (f, a = 1) => {
+  const at = Math.min(0.9999, Math.max(0, f)) * (HEAT.length - 1), k = Math.floor(at), mix = at - k;
+  return `rgba(${HEAT[k].map((v, c) => Math.round(v + (HEAT[k + 1][c] - v) * mix)).join(",")},${a})`;
+};
+const speedColor = (f, a = 1) => heat(f * 0.8, a);
+// From cheap to dear: charge port, turn signal, tail light.
+const priceColor = (f) => { const [a, b, m] = f < 0.5 ? [[43, 192, 160], [255, 171, 61], f * 2] : [[255, 171, 61], [255, 92, 72], f * 2 - 1]; return `rgb(${a.map((v, c) => Math.round(v + (b[c] - v) * m)).join(",")})`; };
 const smooth = (rows, key, reach = 3) => rows.map((r) => {
   const near = rows.filter((x) => Math.abs(x.level - r.level) <= reach);
   return near.reduce((a, x) => a + x[key], 0) / near.length;
@@ -801,23 +813,29 @@ class DriveCockpitPanel extends HTMLElement {
     const current = today.startsWith(month.month);
     const name = (m) => this._monthName(m.month), len = this._units.length;
     const rows = [
-      [t.driven, (m) => m.distance && this._len(m.distance)], [t.charged, (m) => (m.ac || m.dc) && `${this._n((m.ac || 0) + (m.dc || 0))}\u00a0kWh`],
-      [t.paid, (m) => m.cost && this._money(m.cost)], [t.used, (m) => m.consumption > 0 && `${this._n(m.consumption / this._k)}\u00a0Wh/${len}`],
+      [t.driven, (m) => m.distance && this._len(m.distance), 0], [t.charged, (m) => (m.ac || m.dc) && `${this._n((m.ac || 0) + (m.dc || 0))}\u00a0kWh`, 1],
+      [t.paid, (m) => m.cost && this._money(m.cost), 2], [t.used, (m) => m.consumption > 0 && `${this._n(m.consumption / this._k)}\u00a0Wh/${len}`, 3],
     ].filter(([, get]) => get(month) || (before && get(before)));
-    $("sums").innerHTML = `<caption hidden>${t.tableC}</caption><thead><tr><th></th><th scope="col">${current ? t.soFar(name(month)) : name(month)}</th>${before ? `<th scope="col">${name(before)}</th>` : ""}</tr></thead><tbody>${rows.map(([label, get]) => `<tr><th scope="row">${label}</th><td>${get(month) || "–"}</td>${before ? `<td>${get(before) || "–"}</td>` : ""}</tr>`).join("")}</tbody>`;
+    $("sums").innerHTML = `<caption hidden>${t.tableC}</caption><thead><tr><th></th><th scope="col">${current ? t.soFar(name(month)) : name(month)}</th>${before ? `<th scope="col">${name(before)}</th>` : ""}</tr></thead><tbody>${rows.map(([label, get, tone]) => `<tr><th scope="row">${label}</th><td class="c${tone}">${get(month) || "–"}</td>${before ? `<td>${get(before) || "–"}</td>` : ""}</tr>`).join("")}</tbody>`;
   }
 
   // Every drive leaves its own trail of light.
   _trail(way) {
     if (way.length < 2) return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="5" fill="#fff"/></svg>';
-    const d = `M${way.map((p) => p.join(" ")).join("L")}`, [x, y] = way.at(-1);
-    return `<svg viewBox="-9 -9 118 118" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${d}" stroke="#ff4b38" stroke-opacity=".28" stroke-width="13"/><path d="${d}" stroke="#ffb9a8" stroke-width="4.500"/><circle cx="${x}" cy="${y}" r="7" fill="#fff"/></svg>`;
+    // Neighbours of a similar speed share a line.
+    const runs = [], [x, y] = way.at(-1);
+    way.slice(1).forEach((p, i) => {
+      const level = Math.round(Math.min(1, p[2] / 140) * 6), a = way[i];
+      if (runs.at(-1)?.level === level) runs.at(-1).d += `L${p[0]} ${p[1]}`; else runs.push({ level, d: `M${a[0]} ${a[1]}L${p[0]} ${p[1]}` });
+    });
+    const draw = (width, alpha) => runs.map((q) => `<path d="${q.d}" stroke="${speedColor(q.level / 6, alpha)}" stroke-width="${width}"/>`).join("");
+    return `<svg viewBox="-9 -9 118 118" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">${draw(14, 0.2)}${draw(5.5, 1)}<circle cx="${x}" cy="${y}" r="7" fill="#fff"/></svg>`;
   }
 
   // Every charge shows where in the battery it happened and how strong it was.
   _shape(charge) {
     const y = (kw) => (100 - (Math.min(kw, 250) / 250) ** 0.38 * 92).toFixed(1), points = charge.power;
-    const base = `<path d="M0 100H100" stroke="#2a3933" stroke-width="3"/>`, color = charge.dc ? "#ff4b38" : "#a9ae62";
+    const base = `<path d="M0 100H100" stroke="#fff" stroke-opacity=".16" stroke-width="3"/>`, color = charge.dc ? "#ffab3d" : "#2bc0a0";
     if (points.length < 2) return `<svg viewBox="0 0 100 104" aria-hidden="true">${base}<path d="M${charge.from ?? 0} 100H${charge.to ?? 0}" stroke="${color}" stroke-width="6"/></svg>`;
     const line = points.map(([level, kw]) => `${level} ${y(kw)}`).join("L");
     return `<svg viewBox="0 0 100 104" aria-hidden="true" fill="none">${base}<path d="M${points[0][0]} 100L${line}V100Z" fill="${color}" fill-opacity=".3"/><path d="M${line}" stroke="${color}" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
@@ -871,8 +889,8 @@ class DriveCockpitPanel extends HTMLElement {
 
   _months(id) {
     const $ = (x) => this._$(x), t = this._t, rows = this._stats.months;
-    const parts = id === "md" ? { km: (m) => [[(m.distance || 0) * this._k, "beam"]], wh: (m) => [[Math.max(0, m.consumption || 0) / this._k, "beam"]] }
-      : { eur: (m) => [[m.cost || 0, "beam"]], kwh: (m) => [[m.dc || 0, "red"], [m.ac || 0, "beam"]] };
+    const parts = id === "md" ? { km: (m) => [[(m.distance || 0) * this._k, "tail"]], wh: (m) => [[Math.max(0, m.consumption || 0) / this._k, "lamp"]] }
+      : { eur: (m) => [[m.cost || 0, "turn"]], kwh: (m) => [[m.dc || 0, "turn"], [m.ac || 0, "port"]] };
     const sum = (m, k) => parts[k](m).reduce((a, x) => a + x[0], 0), keys = Object.keys(parts).filter((k) => rows.some((m) => sum(m, k) > 0));
     $(id === "md" ? "mD" : "mC").hidden = !keys.length;
     if (!keys.length) return;
@@ -889,16 +907,14 @@ class DriveCockpitPanel extends HTMLElement {
     $("curve").hidden = !f.charges || curve.length < 8;
     if (!f.charges) return;
     const priced = places.filter((p) => p.priced > 0).map((p) => ({ ...p, price: p.cost / p.priced }));
-    const named = priced.filter((p) => !p.name.startsWith("@") && p.price > 0);
-    const best = named.length && priced.length > 1 ? named.reduce((a, p) => (p.price < a.price ? p : a)) : null;
     const per = f.cost && !f.unpriced && f.distance ? t.per100(this._money(f.cost / (f.distance * this._k) * 100), this._units.length) : "";
     $("eur").textContent = f.cost ? this._money(f.cost) : kwh(f.energy);
     $("eurP").textContent = (f.cost ? t.forKwh(kwh(f.energy), per) : t.inTotal) + (f.unpriced ? `.${t.unpriced(f.unpriced)}` : "");
     $("sPriceW").textContent = t.priceW;
-    const max = Math.max(...priced.map((p) => p.price), 0.01);
+    const max = Math.max(...priced.map((p) => p.price), 0.01), min = Math.min(...priced.map((p) => p.price), max);
     $("op").innerHTML = places.slice(0, 7).map((p) => {
       const price = p.priced > 0 ? p.cost / p.priced : null;
-      return `<div class="${best && p.name === best.name ? "best" : ""}"><p><b>${esc(this._placeName(p.name))}</b><b>${price == null ? t.noPrice : this._money(price)}</b></p>${price == null ? "" : `<i style="width:${Math.max(1, price / max * 100)}%"></i>`}<small>${t.inCharges(kwh(p.energy), this._n(p.charges))}</small></div>`;
+      return `<div><p><b>${esc(this._placeName(p.name))}</b><b>${price == null ? t.noPrice : this._money(price)}</b></p>${price == null ? "" : `<i style="width:${Math.max(1, price / max * 100)}%;color:${priceColor(max > min ? (price - min) / (max - min) : 0)}"></i>`}<small>${t.inCharges(kwh(p.energy), this._n(p.charges))}</small></div>`;
     }).join("");
     if (curve.length < 8) return;
     const mean = smooth(curve, "mean"), low = curve.map((c, i) => [c.level, mean[i]]).filter((c) => c[0] >= 5 && c[0] <= 20).map((c) => c[1]);
@@ -930,7 +946,7 @@ class DriveCockpitPanel extends HTMLElement {
       const mean = smooth(curve, "mean"), top = Math.max(...curve.map((c) => c.best)), step = niceStep(top, 4), ticks = [];
       for (let v = 0; v <= top; v += step) ticks.push([v, this._n(v)]);
       this._plot($("cu"), [0, 100], [0, Math.max(top * 1.04, ticks.at(-1)[0])], [0, 20, 50, 80].map((v) => [v, `${v} %`]), ticks,
-        [[curve.map((c) => [c.level, c.best]), "beam", 2], [curve.map((c, i) => [c.level, mean[i]]), "red", 3]],
+        [[curve.map((c) => [c.level, c.best]), "beam", 2], [curve.map((c, i) => [c.level, mean[i]]), "turn", 3]],
         (i) => `${curve[i].level} %: ${this._n(mean[i])} kW, max. ${this._n(curve[i].best)}`);
       $("cu").setAttribute("aria-label", $("curveW").textContent);
     }
@@ -940,7 +956,7 @@ class DriveCockpitPanel extends HTMLElement {
       for (let v = from; v <= to + 0.01; v += step) ticks.push([v, this._n(v)]);
       weeks.forEach((w, i) => { const m = w.week.slice(0, 7); if (months.at(-1)?.[2] !== m) months.push([i, this._monthName(m, "short").replace(".", ""), m]); });
       const every = Math.ceil(months.length / 5), u = this._units.length;
-      this._plot($("ra"), [0, weeks.length - 1], [from, to], months.filter((_, i) => i % every === 0), ticks, [[y.map((v, i) => [i, v]), "leaf", 3]],
+      this._plot($("ra"), [0, weeks.length - 1], [from, to], months.filter((_, i) => i % every === 0), ticks, [[y.map((v, i) => [i, v]), "lamp", 3]],
         (i) => `${this._day(`${weeks[i].week}T12:00:00Z`)}: ${this._n(y[i])} ${u}`, [0, y.length - 1].map((i) => [i, y[i], `${this._n(y[i])} ${u}`]));
       $("sRangeW").textContent = this._t.battW(this._n(from), `${this._n(to)}\u00a0${u}`);
       $("ra").setAttribute("aria-label", `${$("full").textContent} ${$("fullP").textContent}`);
@@ -955,7 +971,7 @@ class DriveCockpitPanel extends HTMLElement {
     svg.innerHTML = yt.map(([v, s]) => `<line x1="${l}" x2="${w - r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l - 8}" y="${y(v) + 4}" text-anchor="end">${s}</text>`).join("")
       + xt.map(([v, s]) => `<text x="${Math.min(x(v), w - 24)}" y="${h - 6}" text-anchor="middle">${s}</text>`).join("")
       + lines.map(([p, c, s]) => `<path d="M${p.map(([a, q]) => `${x(a).toFixed(1)} ${y(q).toFixed(1)}`).join("L")}" fill="none" stroke="var(--${c})" stroke-width="${s}" stroke-linejoin="round" stroke-linecap="round"/>`).join("")
-      + ends.map(([i, v, s], j) => `<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="var(--leaf)"/><text class="hot" x="${x(i) + (j ? 4 : 0)}" y="${y(v) + (j && ends[1][1] < ends[0][1] ? 24 : -12)}" text-anchor="${j ? "end" : "start"}">${s}</text>`).join("");
+      + ends.map(([i, v, s], j) => `<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="var(--lamp)"/><text class="hot" x="${x(i) + (j ? 4 : 0)}" y="${y(v) + (j && ends[1][1] < ends[0][1] ? 24 : -12)}" text-anchor="${j ? "end" : "start"}">${s}</text>`).join("");
     svg._probe = { x, y, lines, say, w, t, bottom: h - b };
   }
 
@@ -986,12 +1002,11 @@ class DriveCockpitPanel extends HTMLElement {
     g.scale(s, s);
     g.lineCap = "round";
     const often = Math.log2(lines.at(-1)[4] + 1);
-    for (const [size, alpha, color] of [[5, 0.05, "255,75,56"], [1.1, 0.55, "255,150,120"], [0.7, 1, "255,255,255"]]) {
+    for (const [size, alpha] of [[5.5, 0.1], [1.3, 1]]) {
       for (const q of lines) {
-        const k = Math.min(1, Math.log2(q[4] + 1) / Math.min(6, often)), core = size < 1, o = core ? Math.max(0, k - 0.35) * 1.3 : alpha * (0.35 + k);
-        if (o <= 0) continue;
-        g.strokeStyle = `rgba(${color},${Math.min(1, o)})`;
-        g.lineWidth = size * z * (core ? 1 + k : 1);
+        const k = Math.min(1, Math.log2(q[4] + 1) / Math.min(6, often));
+        g.strokeStyle = heat(k, size > 2 ? alpha : 0.5 + k / 2);
+        g.lineWidth = size * z * (size > 2 ? 1 : 0.75 + k * 0.7);
         g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[2], q[3]); g.stroke();
       }
     }
@@ -1071,7 +1086,7 @@ class DriveCockpitPanel extends HTMLElement {
     const power = (top) => { const step = niceStep(top, 4), ticks = []; for (let v = 0; v < top + step; v += step) ticks.push([v, this._n(v)]); return ticks; };
     const draw = {
       soc: () => {
-        const lines = usual ? [[usual, "beam", 2], [bySoc, "red", 3]] : [[bySoc, charge.dc ? "red" : "leaf", 3]];
+        const lines = usual ? [[usual, "beam", 2], [bySoc, "turn", 3]] : [[bySoc, charge.dc ? "turn" : "port", 3]];
         const X = [bySoc[0][0], bySoc.at(-1)[0]], y = power(Math.max(...lines.flatMap(([d]) => d.map((q) => q[1])))), step = niceStep(X[1] - X[0], 5), x = [];
         for (let v = Math.ceil(X[0] / step) * step; v <= X[1]; v += step) x.push([v, `${v}\u00a0%`]);
         this._plot(svg, X, [0, y.at(-1)[0]], x, y, lines, (i) => `${bySoc[i][0]}\u00a0%: ${kw(bySoc[i][1])}`);
@@ -1081,7 +1096,7 @@ class DriveCockpitPanel extends HTMLElement {
         const room = Math.max(2, Math.floor(svg.clientWidth / 72)), end = Math.max(1, last.seconds / 60), y = power(Math.max(...points.map((p) => p.power), 1)), x = [];
         const step = [1, 2, 5, 10, 15, 30, 60, 120, 240, 480, 1440].find((s) => end / s <= room) || Math.ceil(end / room), hours = step >= 60;
         for (let v = 0; v <= end; v += step) x.push([v, hours ? `${this._n(v / 60)}\u00a0h` : `${v}\u00a0min`]);
-        this._plot(svg, [0, end], [0, y.at(-1)[0]], x, y, [[points.map((p) => [p.seconds / 60, p.power]), charge.dc ? "red" : "leaf", 3]],
+        this._plot(svg, [0, end], [0, y.at(-1)[0]], x, y, [[points.map((p) => [p.seconds / 60, p.power]), charge.dc ? "turn" : "port", 3]],
           (i) => `${this._dur(Math.round(points[i].seconds / 60))}: ${kw(points[i].power)}, ${points[i].level}\u00a0%`);
       },
     };
