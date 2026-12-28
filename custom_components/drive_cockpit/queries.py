@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 from datetime import UTC, datetime
 from decimal import Decimal
+import math
 from typing import Any
 
 from .db import Database
@@ -34,6 +35,9 @@ OPERATORS = (
     ("kaufland", "Kaufland"),
     ("aldi", "Aldi"),
 )
+
+# How many drives and charges the lists hold.
+ENTRIES = 30
 
 LOCAL = "(({c} AT TIME ZONE 'UTC') AT TIME ZONE $2::text)"
 
@@ -272,7 +276,7 @@ async def stats(db: Database, car: int, kind: str, tz: str) -> dict[str, Any]:
             f"""SELECT d.id, d.start_date AS date, d.distance, d.duration_min AS minutes, d.speed_max AS top_speed,
                    d.outside_temp_avg AS temp,
                    CASE WHEN d.distance >= 1 AND {used} > 0 THEN {used} * 1000 / d.distance END AS consumption
-            {done} AND d.distance >= 0.5 ORDER BY d.start_date DESC LIMIT 10""",
+            {done} AND d.distance >= 0.5 ORDER BY d.start_date DESC LIMIT {ENTRIES}""",
             car,
         ),
     )
@@ -287,7 +291,7 @@ async def stats(db: Database, car: int, kind: str, tz: str) -> dict[str, Any]:
         if row["cost"] is not None:
             entry["cost"] += row["cost"]
             entry["priced"] += row["energy"]
-        if len(log) < 10 and row["energy"] >= 1:
+        if len(log) < ENTRIES and row["energy"] >= 1:
             kept = ("id", "date", "energy", "from", "to", "minutes", "cost", "dc")
             log.append({k: row[k] for k in kept} | {"name": name})
 
@@ -295,6 +299,11 @@ async def stats(db: Database, car: int, kind: str, tz: str) -> dict[str, Any]:
     for row in (*_rows(months_d), *_rows(months_c)):
         months.setdefault(row["month"], {}).update(row)
 
+    latest = _rows(drives)
+    ways, powers = await asyncio.gather(
+        _ways(db, car, [row["id"] for row in latest], min((row["date"] for row in drives), default=None)),
+        _powers(db, [row["id"] for row in log]),
+    )
     return {
         "facts": _rows(facts)[0] | _rows(energy)[0],
         "months": [months[key] for key in sorted(months)][-12:],
@@ -303,9 +312,57 @@ async def stats(db: Database, car: int, kind: str, tz: str) -> dict[str, Any]:
         "places": sorted(places.values(), key=lambda p: -p["energy"]),
         "weeks": _rows(weeks),
         "battery": _rows(battery)[0] | _rows(idle)[0],
-        "drives": _rows(drives),
-        "charges": log,
+        "drives": [row | {"way": ways.get(row["id"], [])} for row in latest],
+        "charges": [row | {"power": powers.get(row["id"], [])} for row in log],
     }
+
+
+def _thin(points: list[Any], most: int) -> list[Any]:
+    """Leave out points evenly, but never the last one."""
+    step = max(1, -(-len(points) // most))
+    return points[::step] + ([points[-1]] if (len(points) - 1) % step else [])
+
+
+async def _ways(db: Database, car: int, drives: list[int], since: datetime | None) -> dict[int, list[list[int]]]:
+    """The shape of each drive in a square of 100 by 100, without saying where it is."""
+    if not drives:
+        return {}
+    rows = await db.fetch(
+        """SELECT drive_id AS id, latitude::float8 AS lat, longitude::float8 AS lon FROM positions
+        WHERE car_id = $1 AND ideal_battery_range_km IS NOT NULL AND date >= $2 AND drive_id = ANY($3::int[])
+        ORDER BY drive_id, date""",
+        car,
+        since,
+        drives,
+    )
+    ways: dict[int, list[tuple[float, float]]] = {}
+    for row in rows:
+        ways.setdefault(row["id"], []).append((row["lon"] * math.cos(math.radians(row["lat"])), -row["lat"]))
+    shapes = {}
+    for drive, points in ways.items():
+        left, top = min(x for x, _ in points), min(y for _, y in points)
+        width, height = max(x for x, _ in points) - left, max(y for _, y in points) - top
+        scale = 100 / max(width, height, 1e-6)
+        # Centred, because most drives are wider than high or the other way round.
+        left, top = left - (100 / scale - width) / 2, top - (100 / scale - height) / 2
+        shapes[drive] = [[round((x - left) * scale), round((y - top) * scale)] for x, y in _thin(points, 60)]
+    return shapes
+
+
+async def _powers(db: Database, charges: list[int]) -> dict[int, list[list[int]]]:
+    """The power of each charge by battery level."""
+    if not charges:
+        return {}
+    rows = await db.fetch(
+        """SELECT charging_process_id AS id, battery_level AS level, round(avg(charger_power))::int AS power
+        FROM charges WHERE charging_process_id = ANY($1::int[]) AND charger_power > 0 AND battery_level IS NOT NULL
+        GROUP BY 1, 2 ORDER BY 1, 2""",
+        charges,
+    )
+    powers: dict[int, list[list[int]]] = {}
+    for row in rows:
+        powers.setdefault(row["id"], []).append([row["level"], row["power"]])
+    return {charge: _thin(points, 40) for charge, points in powers.items()}
 
 
 async def tracks(db: Database, car: int) -> dict[str, Any]:
