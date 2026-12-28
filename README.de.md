@@ -13,6 +13,10 @@ die letzten Fahrten und Ladungen.
 
 Die Bilder zeigen erfundene Daten.
 
+Tipp auf eine Fahrt, um ihre Strecke auf der Karte zu sehen. Tipp auf eine Ladung, um
+ihre Ladekurve zu sehen, nach Akkustand oder nach Zeit, neben deinem Durchschnitt am
+Schnelllader.
+
 Drive Cockpit liest nur. In der Datenbank ändert es nichts, bis auf einen Lesezugang,
 den die Einrichtung auf Wunsch anlegt.
 

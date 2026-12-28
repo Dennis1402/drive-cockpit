@@ -347,3 +347,21 @@ async def route(db: Database, car: int, drive: int) -> dict[str, Any]:
     step = max(1, len(rows) // 800)
     picked = rows[::step] + ([rows[-1]] if rows and len(rows) % step != 1 else [])
     return {"points": [[r["lat"], r["lon"], r["speed"], r["elevation"], r["time"]] for r in picked]}
+
+
+async def charge(db: Database, car: int, process: int) -> dict[str, Any]:
+    """The course of one charge, at most 600 points: seconds, level, power, energy and range."""
+    rows = await db.fetch(
+        """SELECT extract(epoch FROM c.date - min(c.date) OVER ())::int AS seconds, c.battery_level AS level,
+               c.charger_power AS power, c.charge_energy_added::float8 AS energy,
+               c.rated_battery_range_km::float8 AS rated, c.ideal_battery_range_km::float8 AS ideal,
+               c.outside_temp::float8 AS temp
+        FROM charges c JOIN charging_processes p ON p.id = c.charging_process_id
+        WHERE p.id = $1 AND p.car_id = $2 AND c.charger_power IS NOT NULL AND c.battery_level IS NOT NULL
+        ORDER BY c.date""",
+        process,
+        car,
+    )
+    step = max(1, -(-len(rows) // 600))
+    picked = rows[::step] + ([rows[-1]] if rows and (len(rows) - 1) % step else [])
+    return {"points": _rows(picked)}

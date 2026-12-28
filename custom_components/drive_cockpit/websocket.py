@@ -21,7 +21,7 @@ _LOGGER = logging.getLogger(__name__)
 @callback
 def async_register_commands(hass: HomeAssistant) -> None:
     """Register every command."""
-    for command in (ws_cars, ws_live, ws_stats, ws_tracks, ws_route):
+    for command in (ws_cars, ws_live, ws_stats, ws_tracks, ws_route, ws_charge):
         websocket_api.async_register_command(hass, command)
 
 
@@ -102,3 +102,16 @@ async def ws_tracks(hass: HomeAssistant, connection: websocket_api.ActiveConnect
 async def ws_route(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """One drive with its coordinates."""
     await _answer(hass, connection, msg, lambda data: data.route(msg["car_id"], msg["drive_id"]))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "drive_cockpit/charge",
+        vol.Required("car_id"): int,
+        vol.Required("charge_id"): int,
+    }
+)
+@websocket_api.async_response
+async def ws_charge(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The course of one charge."""
+    await _answer(hass, connection, msg, lambda data: data.charge(msg["car_id"], msg["charge_id"]))

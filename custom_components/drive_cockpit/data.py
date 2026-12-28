@@ -65,3 +65,7 @@ class CockpitData:
     async def route(self, car: int, drive: int) -> dict[str, Any]:
         """One drive."""
         return await queries.route(self.database, car, drive)
+
+    async def charge(self, car: int, process: int) -> dict[str, Any]:
+        """One charge."""
+        return await queries.charge(self.database, car, process)

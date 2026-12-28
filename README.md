@@ -13,6 +13,9 @@ and charges.
 
 The pictures show made-up data.
 
+Tap a drive to see its route on the map. Tap a charge to see its charging curve, by
+battery level or by time, next to your fast-charging average.
+
 It only reads. Nothing in the database is changed, except for one read-only login that
 the set-up creates if you ask for it.
 

@@ -46,6 +46,9 @@ const TEXT = {
     logH: "Zuletzt unterwegs und an der Säule", logD: "Fahrten", logC: "Ladungen", atTemp: (c, t) => `${c} bei ${t}`,
     openDrive: "Strecke zeigen", map: "Karte", line: "Linie", close: "Schließen", noRoute: "Zu dieser Fahrt gibt es keine Punkte.", topSpeed: "Spitze",
     routeP: "Weiß ist langsam, rot ist schnell.",
+    openCharge: "Ladekurve zeigen", bySoc: "Nach Akkustand", byTime: "Nach Zeit", noCurve: "Zu dieser Ladung gibt es keine Messwerte.", fastOne: "Schnelllader", otherOne: "Anderer Ort",
+    curveSoc: "Ladeleistung in kW nach Akkustand.", curveTime: "Ladeleistung in kW im Verlauf der Ladung.", curveMean: " Rot ist diese Ladung, hell dein Durchschnitt am Schnelllader.",
+    peak: "höchste Leistung", mean: "im Schnitt", gained: "Reichweite dazu", outsideT: "draußen",
     photo: "Foto", photoT: "Foto von deinem Auto",
     photoP: "Am besten ist das ganze Auto im Bild, von der Seite oder schräg. Das Foto bleibt in deinem Home Assistant. Aufnahmeort und Datum werden entfernt.",
     pickPhoto: "Foto auswählen", otherPhoto: "Anderes Foto", adjust: "Lichter und Beschriftung ändern", remove: "Foto entfernen", removeAsk: "Wirklich entfernen?",
@@ -105,6 +108,9 @@ const TEXT = {
     logH: "Lately on the road and at the charger", logD: "Drives", logC: "Charges", atTemp: (c, t) => `${c} at ${t}`,
     openDrive: "Show route", map: "Map", line: "Line", close: "Close", noRoute: "This drive has no recorded points.", topSpeed: "top speed",
     routeP: "White is slow, red is fast.",
+    openCharge: "Show charging curve", bySoc: "By battery level", byTime: "By time", noCurve: "This charge has no recorded values.", fastOne: "Fast charger", otherOne: "Other place",
+    curveSoc: "Charging power in kW by battery level.", curveTime: "Charging power in kW over the course of the charge.", curveMean: " Red is this charge, light is your fast-charging average.",
+    peak: "peak power", mean: "on average", gained: "range added", outsideT: "outside",
     photo: "Photo", photoT: "Photo of your car",
     photoP: "It works best with the whole car in view, from the side or at an angle. The photo stays in your Home Assistant. Its location and date are removed.",
     pickPhoto: "Choose a photo", otherPhoto: "Another photo", adjust: "Change lights and labels", remove: "Remove photo", removeAsk: "Really remove it?",
@@ -214,7 +220,7 @@ footer{padding:28px max(5cqw,18px) calc(48px + env(safe-area-inset-bottom,0px));
 .msg{padding:0 max(5cqw,18px) 40px;max-width:60ch}.msg button{margin-top:16px}
 dialog{width:min(900px,100vw);max-width:none;max-height:none;height:min(760px,100dvh);margin:auto;padding:0;border:0;border-radius:10px;background:var(--moss);color:var(--ink);font:400 16px/1.5 "Drive Cockpit Saira",system-ui,sans-serif}dialog::backdrop{background:rgba(5,9,8,.75)}
 .dlg{display:flex;flex-direction:column;height:100%;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));gap:12px}.dlg header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.dlg .way{flex:1;min-height:0;position:relative;border-radius:8px;overflow:hidden;background:var(--night)}.way canvas,.way ha-map{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dlg .way{flex:1;min-height:0;position:relative;border-radius:8px;overflow:hidden;background:var(--night)}#dlg.fit{height:fit-content;max-height:100dvh}.fit .dlg{height:auto;max-height:100dvh;overflow-y:auto}.fit .way{flex:none;background:none;overflow:visible}.fit .plot{margin:0}.fit .fig{margin:4px 0 0;gap:14px 18px;grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}.dlg header button{flex:none}.fit .fig b{font-size:28px}.way canvas,.way ha-map{position:absolute;inset:0;width:100%;height:100%;display:block}
 @container (min-width:900px){
 .hero{min-height:min(820px,60cqw);padding:0}.head,.pick{max-width:1300px;margin:auto}.head{padding-top:34px}.head h1{font-size:56px}
 .car,.car.drawn{position:absolute;right:-6cqw;top:-3cqw;width:min(72cqw,1240px);margin:0}.car.drawn{right:-3cqw;top:7cqw;width:min(66cqw,1100px)}.car.own{right:0;top:56px;width:min(62cqw,1080px)}
@@ -252,7 +258,7 @@ const HTML = (t) => `<style>${CSS}</style><div class="page">
 <section class="band" id="sLog"><div class="in"><h2>${t.logH}</h2><div class="two"><div id="lD"><h3>${t.logD}</h3><ul class="log" id="dl"></ul></div><div id="lC"><h3>${t.logC}</h3><ul class="log" id="cl"></ul></div></div></div></section>
 </main>
 <footer><div class="in">${t.foot}</div></footer></div>
-<dialog id="dlg" aria-labelledby="dt"><div class="dlg"><header><div><h3 id="dt"></h3><p class="note" id="ds" style="margin:2px 0 0"></p></div><button id="dc">${t.close}</button></header><div class="seg" id="view" hidden><button data-v="map">${t.map}</button><button data-v="line">${t.line}</button></div><div class="way" id="way"></div><p class="note" style="margin:0">${t.routeP}</p></div></dialog>
+<dialog id="dlg" aria-labelledby="dt"><div class="dlg"><header><div><h3 id="dt"></h3><p class="note" id="ds" style="margin:2px 0 0"></p></div><button id="dc">${t.close}</button></header><div class="seg" id="view" hidden></div><div class="way" id="way"></div><p class="note" id="dn" style="margin:0"></p><div class="fig row" id="df" hidden></div></div></dialog>
 <dialog id="ed" aria-labelledby="et"><div class="dlg edit"><header><h3 id="et">${t.photoT}</h3><button id="ec">${t.close}</button></header><div id="eb" style="display:contents"></div><p class="note" id="ex" role="alert" hidden></p></div>
 <input type="file" id="ef" accept="image/*" hidden></dialog>`;
 
@@ -337,16 +343,18 @@ class DriveCockpitPanel extends HTMLElement {
     $("retry").onclick = () => this._open();
     $("dc").onclick = () => $("dlg").close();
     $("dlg").onclick = (e) => { if (e.target === $("dlg")) $("dlg").close(); };
-    $("dlg").addEventListener("close", () => $("way").replaceChildren());
+    // The browser reports closing a little later. By then the window may show the next drive or charge.
+    $("dlg").addEventListener("close", () => { if ($("dlg").open) return; this._shown = this._redraw = null; $("way").replaceChildren(); });
     $("keys").onclick = (e) => { const b = e.target.closest("button"); if (b) this._month(b.dataset.k); };
     $("cars").onclick = (e) => { const b = e.target.closest("button"); if (b) this._select(+b.dataset.id); };
     $("dl").onclick = (e) => { const b = e.target.closest("button"); if (b) this._route(this._stats.drives[+b.dataset.i]); };
-    $("view").onclick = (e) => { const b = e.target.closest("button"); if (b) this._show(b.dataset.v); };
+    $("cl").onclick = (e) => { const b = e.target.closest("button"); if (b) this._charge(this._stats.charges[+b.dataset.i]); };
+    $("view").onclick = (e) => { const b = e.target.closest("button"); if (b) this._onView(b.dataset.v); };
     $("photo").hidden = !this._hass.user?.is_admin;
     $("photo").onclick = () => this._edit();
     $("ec").onclick = () => $("ed").close();
     $("ef").onchange = (e) => { const file = e.target.files[0]; e.target.value = ""; if (file) this._pick(file); };
-    $("ed").addEventListener("close", () => { this._e = null; $("eb").replaceChildren(); });
+    $("ed").addEventListener("close", () => { if ($("ed").open) return; this._e = null; $("eb").replaceChildren(); });
     for (const id of ["cu", "ra"]) {
       const svg = $(id);
       this._resize.observe(svg);
@@ -721,10 +729,14 @@ class DriveCockpitPanel extends HTMLElement {
     const both = (a, b) => (a && b ? t.atTemp(a, b) : a || b || "&nbsp;");
     const cons = (w) => `${this._n(w / this._k)} Wh/${len}`;
     $("dl").innerHTML = s.drives.map((d, i) => `<li><button class="row" data-i="${i}" title="${t.openDrive}"><time>${this._day(d.date)} ${this._time(d.date)}</time><b>${this._len(d.distance, 1)}</b><span>${this._dur(d.minutes)}</span><small>${both(d.consumption && cons(d.consumption), d.temp != null && this._temp(d.temp))}<u style="width:${Math.max(2, d.distance / max * 100)}%"></u></small></button></li>`).join("");
-    $("cl").innerHTML = s.charges.map((c) => `<li><div class="row"><time>${this._day(c.date)} ${this._time(c.date)}</time><b>${this._n(c.energy, 1)} kWh</b><span>${c.cost == null ? "" : this._money(c.cost)}</span><small>${esc(this._placeName(c.name))}, ${c.from ?? "?"} → ${c.to ?? "?"} %, ${this._dur(c.minutes)}<u style="margin-left:${c.from}%;width:${Math.max(1, c.to - c.from)}%;background:var(--${c.dc ? "red" : "leaf"})"></u></small></div></li>`).join("");
+    $("cl").innerHTML = s.charges.map((c, i) => `<li><button class="row" data-i="${i}" title="${t.openCharge}"><time>${this._day(c.date)} ${this._time(c.date)}</time><b>${this._n(c.energy, 1)} kWh</b><span>${c.cost == null ? "" : this._money(c.cost)}</span><small>${esc(this._placeName(c.name, true))}, ${c.from ?? "?"} → ${c.to ?? "?"} %, ${this._dur(c.minutes)}<u style="margin-left:${c.from}%;width:${Math.max(1, c.to - c.from)}%;background:var(--${c.dc ? "red" : "leaf"})"></u></small></button></li>`).join("");
   }
 
-  _placeName(name) { return name === "@fast" ? this._t.fast : name === "@other" ? this._t.other : name; }
+  _placeName(name, one = false) {
+    const t = this._t;
+    if (name === "@fast") return one ? t.fastOne : t.fast;
+    return name === "@other" ? (one ? t.otherOne : t.other) : name;
+  }
 
   _temps(rows) {
     const $ = (x) => this._$(x), t = this._t, len = this._units.length;
@@ -805,6 +817,7 @@ class DriveCockpitPanel extends HTMLElement {
   }
 
   _plots() {
+    this._redraw?.();
     if (!this._stats || !this._units) return;
     const { curve, weeks } = this._stats, $ = (x) => this._$(x);
     if (curve.length >= 8) {
@@ -834,7 +847,7 @@ class DriveCockpitPanel extends HTMLElement {
     const x = (v) => l + (v - X[0]) / (X[1] - X[0]) * (w - l - r), y = (v) => t + (Y[1] - v) / (Y[1] - Y[0]) * (h - t - b);
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.innerHTML = yt.map(([v, s]) => `<line x1="${l}" x2="${w - r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l - 8}" y="${y(v) + 4}" text-anchor="end">${s}</text>`).join("")
-      + xt.map(([v, s]) => `<text x="${Math.min(x(v), w - 18)}" y="${h - 6}" text-anchor="middle">${s}</text>`).join("")
+      + xt.map(([v, s]) => `<text x="${Math.min(x(v), w - 24)}" y="${h - 6}" text-anchor="middle">${s}</text>`).join("")
       + lines.map(([p, c, s]) => `<path d="M${p.map(([a, q]) => `${x(a).toFixed(1)} ${y(q).toFixed(1)}`).join("L")}" fill="none" stroke="var(--${c})" stroke-width="${s}" stroke-linejoin="round" stroke-linecap="round"/>`).join("")
       + ends.map(([i, v, s], j) => `<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="var(--leaf)"/><text class="hot" x="${x(i) + (j ? 4 : 0)}" y="${y(v) + (j && ends[1][1] < ends[0][1] ? 24 : -12)}" text-anchor="${j ? "end" : "start"}">${s}</text>`).join("");
     svg._probe = { x, y, lines, say, w, t, bottom: h - b };
@@ -878,26 +891,102 @@ class DriveCockpitPanel extends HTMLElement {
     }
   }
 
-  async _route(drive) {
-    const $ = (x) => this._$(x), t = this._t;
-    $("dt").textContent = `${this._len(drive.distance, 1)}, ${this._dur(drive.minutes)}`;
-    $("ds").textContent = `${this._day(drive.date)} ${this._time(drive.date)}, ${t.topSpeed} ${this._speed(drive.top_speed)}`;
-    $("way").textContent = "";
-    $("view").hidden = true;
+  // Opens the window for one drive or charge and returns what was asked for, or null if it was closed meanwhile.
+  async _window(type, id, title, line, fit) {
+    const $ = (x) => this._$(x), shown = {};
+    this._shown = shown;
+    $("dt").textContent = title;
+    $("ds").textContent = line;
+    $("dn").textContent = $("way").textContent = "";
+    $("view").hidden = $("df").hidden = true;
+    $("dlg").classList.toggle("fit", fit);
     $("dlg").showModal();
-    let points;
-    try { ({ points } = await this._ask("route", { car_id: this._car.id, drive_id: drive.id })); } catch (err) { $("ds").textContent = this._failed(err); return; }
-    if (!$("dlg").open) return;
-    if (points.length < 2) { $("ds").textContent = t.noRoute; return; }
-    this._points = points;
-    this._show("line");
-    if (await this._hasMap() && this._points === points && $("dlg").open) { $("view").hidden = false; this._show("map"); }
+    try {
+      const { points } = await this._ask(type, { car_id: this._car.id, [`${type === "route" ? "drive" : type}_id`]: id });
+      if (this._shown !== shown) return null;
+      if (points.length > 1) return points;
+      $("dn").textContent = type === "route" ? this._t.noRoute : this._t.noCurve;
+    } catch (err) { if (this._shown === shown) $("dn").textContent = this._failed(err); }
+    return null;
   }
 
-  _show(view) {
-    if (view === "map") { try { this._onMap(this._points); } catch { view = "line"; } }
-    if (view === "line") this._line(this._points);
-    for (const b of this._$("view").children) b.setAttribute("aria-pressed", b.dataset.v === view);
+  _views(names, show) {
+    const box = this._$("view");
+    box.innerHTML = names.map(([v, name]) => `<button data-v="${v}">${name}</button>`).join("");
+    box.hidden = false;
+    this._onView = (view) => { const now = show(view); for (const b of box.children) b.setAttribute("aria-pressed", b.dataset.v === now); };
+    this._onView(names[0][0]);
+  }
+
+  async _route(drive) {
+    const t = this._t;
+    const points = await this._window("route", drive.id, `${this._len(drive.distance, 1)}, ${this._dur(drive.minutes)}`,
+      `${this._day(drive.date)} ${this._time(drive.date)}, ${t.topSpeed} ${this._speed(drive.top_speed)}`, false);
+    if (!points) return;
+    const shown = this._shown;
+    this._$("dn").textContent = t.routeP;
+    this._line(points);
+    if (!await this._hasMap() || this._shown !== shown) return;
+    this._views([["map", t.map], ["line", t.line]], (view) => {
+      if (view === "map") { try { this._onMap(points); return view; } catch { /* the line works without the map */ } }
+      this._line(points);
+      return "line";
+    });
+  }
+
+  async _charge(charge) {
+    const $ = (x) => this._$(x), t = this._t, kw = (v) => `${this._n(v)}\u00a0kW`;
+    const points = await this._window("charge", charge.id, `${this._n(charge.energy, 1)}\u00a0kWh, ${this._dur(charge.minutes)}`,
+      [`${this._day(charge.date)} ${this._time(charge.date)}`, this._placeName(charge.name, true), `${charge.from ?? "?"} → ${charge.to ?? "?"}\u00a0%`, charge.cost == null ? "" : this._money(charge.cost)].filter(Boolean).join(", "), true);
+    if (!points) return;
+    const kind = this._units.range === "ideal" ? "ideal" : "rated", last = points.at(-1), gained = last[kind] - points[0][kind];
+    const facts = [[kw(Math.max(...points.map((p) => p.power))), t.peak]];
+    if (charge.minutes) facts.push([kw(charge.energy / charge.minutes * 60), t.mean]);
+    if (gained > 0) facts.push([this._len(gained), t.gained]);
+    if (points[0].temp != null) facts.push([this._temp(points[0].temp), t.outsideT]);
+    $("df").innerHTML = facts.map(([v, l]) => `<p><b>${v}</b>${l}</p>`).join("");
+    $("df").hidden = false;
+
+    // One value per battery level. A pause says nothing about the level, so it only shows over time.
+    const levels = new Map();
+    for (const p of points) if (p.power > 0) levels.set(p.level, [...(levels.get(p.level) || []), p.power]);
+    const bySoc = [...levels].sort((a, b) => a[0] - b[0]).map(([level, v]) => [level, v.reduce((a, b) => a + b, 0) / v.length]);
+    const { curve } = this._stats, mean = new Map(curve.length ? smooth(curve, "mean").map((v, i) => [curve[i].level, v]) : []);
+    const usual = charge.dc && bySoc.every(([level]) => mean.has(level)) ? bySoc.map(([level]) => [level, mean.get(level)]) : null;
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "plot");
+    svg.setAttribute("height", 300);
+    svg.setAttribute("role", "img");
+    svg.onpointermove = svg.onpointerdown = (e) => this._probe(svg, e);
+    svg.onpointerleave = () => svg.querySelector(".probe")?.remove();
+    $("way").replaceChildren(svg);
+    this._resize.observe(svg);
+    const power = (top) => { const step = niceStep(top, 4), ticks = []; for (let v = 0; v < top + step; v += step) ticks.push([v, this._n(v)]); return ticks; };
+    const draw = {
+      soc: () => {
+        const lines = usual ? [[usual, "beam", 2], [bySoc, "red", 3]] : [[bySoc, charge.dc ? "red" : "leaf", 3]];
+        const X = [bySoc[0][0], bySoc.at(-1)[0]], y = power(Math.max(...lines.flatMap(([d]) => d.map((q) => q[1])))), step = niceStep(X[1] - X[0], 5), x = [];
+        for (let v = Math.ceil(X[0] / step) * step; v <= X[1]; v += step) x.push([v, `${v}\u00a0%`]);
+        this._plot(svg, X, [0, y.at(-1)[0]], x, y, lines, (i) => `${bySoc[i][0]}\u00a0%: ${kw(bySoc[i][1])}`);
+      },
+      time: () => {
+        // As many labels as fit beside each other.
+        const room = Math.max(2, Math.floor(svg.clientWidth / 72)), end = Math.max(1, last.seconds / 60), y = power(Math.max(...points.map((p) => p.power), 1)), x = [];
+        const step = [1, 2, 5, 10, 15, 30, 60, 120, 240, 480, 1440].find((s) => end / s <= room) || Math.ceil(end / room), hours = step >= 60;
+        for (let v = 0; v <= end; v += step) x.push([v, hours ? `${this._n(v / 60)}\u00a0h` : `${v}\u00a0min`]);
+        this._plot(svg, [0, end], [0, y.at(-1)[0]], x, y, [[points.map((p) => [p.seconds / 60, p.power]), charge.dc ? "red" : "leaf", 3]],
+          (i) => `${this._dur(Math.round(points[i].seconds / 60))}: ${kw(points[i].power)}, ${points[i].level}\u00a0%`);
+      },
+    };
+    const names = [["soc", t.bySoc], ["time", t.byTime]];
+    this._views(bySoc.length < 3 ? names.slice(1) : charge.dc ? names : names.reverse(), (view) => {
+      this._redraw = draw[view];
+      draw[view]();
+      $("dn").textContent = view === "soc" ? t.curveSoc + (usual ? t.curveMean : "") : t.curveTime;
+      svg.setAttribute("aria-label", $("dn").textContent);
+      return view;
+    });
   }
 
   // Home Assistant loads its map only for pages that need it, so ask for its map page.
