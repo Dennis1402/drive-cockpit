@@ -1,0 +1,15 @@
+{
+  "domain": "drive_cockpit",
+  "name": "Drive Cockpit",
+  "codeowners": ["@Dennis1402"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "panel_custom", "websocket_api"],
+  "documentation": "https://github.com/Dennis1402/drive-cockpit",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/Dennis1402/drive-cockpit/issues",
+  "loggers": ["asyncpg"],
+  "requirements": ["asyncpg==0.32.0"],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

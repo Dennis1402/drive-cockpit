@@ -1,0 +1,95 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "TeslaMate-Datenbank",
+        "description": "Drive Cockpit liest nur. Wie soll es hineinkommen?",
+        "menu_options": {
+          "create": "Lesezugang anlegen (empfohlen)",
+          "existing": "Ich habe schon einen Zugang"
+        }
+      },
+      "create": {
+        "title": "Lesezugang anlegen",
+        "description": "Gib den Zugang ein, den TeslaMate für seine Datenbank nutzt. Er wird einmal gebraucht, um einen Zugang anzulegen, der nur lesen darf. Gespeichert wird er nicht.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "name": "Datenbank",
+          "username": "Benutzer",
+          "password": "Passwort",
+          "ssl": "Verbindung verschlüsseln"
+        },
+        "data_description": {
+          "host": "Name oder Adresse, unter der Home Assistant die Datenbank erreicht. Bei einer Postgres-App ist das ihr Hostname, mit Bindestrichen.",
+          "username": "Derselbe Benutzer wie in den Einstellungen von TeslaMate.",
+          "password": "Wird einmal benutzt und nicht gespeichert."
+        }
+      },
+      "existing": {
+        "title": "Vorhandener Zugang",
+        "description": "Am besten einer, der nur lesen darf.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "name": "Datenbank",
+          "username": "Benutzer",
+          "password": "Passwort",
+          "ssl": "Verbindung verschlüsseln"
+        },
+        "data_description": {
+          "host": "Name oder Adresse, unter der Home Assistant die Datenbank erreicht. Bei einer Postgres-App ist das ihr Hostname, mit Bindestrichen."
+        }
+      },
+      "reconfigure": {
+        "title": "Datenbank ändern",
+        "description": "Gib den Zugang ein, den TeslaMate für seine Datenbank nutzt. Daraus entsteht ein neuer Lesezugang, gespeichert wird nur der. Ein vorhandener Lesezugang geht auch.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "name": "Datenbank",
+          "username": "Benutzer",
+          "password": "Passwort",
+          "ssl": "Verbindung verschlüsseln"
+        },
+        "data_description": {
+          "host": "Name oder Adresse, unter der Home Assistant die Datenbank erreicht. Bei einer Postgres-App ist das ihr Hostname, mit Bindestrichen."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neu an der Datenbank anmelden",
+        "description": "Die Datenbank hat den Lesezugang abgelehnt. Gib den Zugang ein, den TeslaMate für seine Datenbank nutzt. Daraus entsteht ein neuer Lesezugang, gespeichert wird nur der. Ein vorhandener Lesezugang geht auch.",
+        "data": {
+          "username": "Benutzer",
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Keine Verbindung. Prüfe Host und Port und ob die Datenbank läuft.",
+      "invalid_auth": "Benutzer oder Passwort ist falsch.",
+      "unknown_database": "Eine Datenbank mit diesem Namen gibt es nicht.",
+      "no_privilege": "Dieser Benutzer darf keinen Zugang anlegen. Nimm den Verwalter der Datenbank, oft postgres oder teslamate.",
+      "not_teslamate": "Die Datenbank ist erreichbar, gehört aber nicht zu TeslaMate."
+    },
+    "abort": {
+      "reauth_successful": "Gespeichert.",
+      "reconfigure_successful": "Gespeichert.",
+      "single_instance_allowed": "Drive Cockpit ist schon eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Seite",
+        "data": {
+          "title": "Name in der Seitenleiste",
+          "require_admin": "Nur für Administratoren"
+        },
+        "data_description": {
+          "require_admin": "Die Seite zeigt, wann und wie weit das Auto gefahren ist. Ausgeschaltet sieht sie jeder Benutzer dieses Home Assistant."
+        }
+      }
+    }
+  }
+}

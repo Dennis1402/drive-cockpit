@@ -1,0 +1,95 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "TeslaMate database",
+        "description": "Drive Cockpit only reads. How should it get in?",
+        "menu_options": {
+          "create": "Create a read-only access (recommended)",
+          "existing": "I already have an access"
+        }
+      },
+      "create": {
+        "title": "Create a read-only access",
+        "description": "Enter the login that TeslaMate uses for its database. It is used once, to create an access that can only read. It is not stored.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "name": "Database",
+          "username": "User",
+          "password": "Password",
+          "ssl": "Encrypt the connection"
+        },
+        "data_description": {
+          "host": "Name or address under which Home Assistant reaches the database. For a Postgres app it is the app's hostname, with dashes.",
+          "username": "The same user as in TeslaMate's own settings.",
+          "password": "Used once, not stored."
+        }
+      },
+      "existing": {
+        "title": "Existing access",
+        "description": "An access that can only read is best.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "name": "Database",
+          "username": "User",
+          "password": "Password",
+          "ssl": "Encrypt the connection"
+        },
+        "data_description": {
+          "host": "Name or address under which Home Assistant reaches the database. For a Postgres app it is the app's hostname, with dashes."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the database",
+        "description": "Enter the login that TeslaMate uses for its database. It creates a new read-only access, and only that one is stored. An existing read-only access works too.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "name": "Database",
+          "username": "User",
+          "password": "Password",
+          "ssl": "Encrypt the connection"
+        },
+        "data_description": {
+          "host": "Name or address under which Home Assistant reaches the database. For a Postgres app it is the app's hostname, with dashes."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to the database again",
+        "description": "The database refused the read-only access. Enter the login that TeslaMate uses for its database. It creates a new read-only access, and only that one is stored. An existing read-only access works too.",
+        "data": {
+          "username": "User",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No connection. Check host and port, and whether the database is running.",
+      "invalid_auth": "User or password is wrong.",
+      "unknown_database": "There is no database with this name.",
+      "no_privilege": "This user may not create an access. Use the database administrator, often postgres or teslamate.",
+      "not_teslamate": "This database is reachable, but it does not belong to TeslaMate."
+    },
+    "abort": {
+      "reauth_successful": "Saved.",
+      "reconfigure_successful": "Saved.",
+      "single_instance_allowed": "Drive Cockpit is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Page",
+        "data": {
+          "title": "Name in the sidebar",
+          "require_admin": "For administrators only"
+        },
+        "data_description": {
+          "require_admin": "The page shows when and how far the car was driven. Switch this off to show it to every user of this Home Assistant."
+        }
+      }
+    }
+  }
+}

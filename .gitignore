@@ -1,0 +1,6 @@
+__pycache__/
+.ruff_cache/
+.venv/
+*.zip
+# The owner's own pictures of the car
+/drive_cockpit/
