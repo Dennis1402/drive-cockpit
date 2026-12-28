@@ -25,7 +25,7 @@ from .const import (
 )
 from .data import CockpitData
 from .db import Database, DatabaseError
-from .images import CarImageView
+from .images import CarImageView, CarPhotoView
 from .websocket import async_register_commands
 
 type CockpitConfigEntry = ConfigEntry[CockpitData]
@@ -43,6 +43,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register what stays for the whole run of Home Assistant."""
     await hass.http.async_register_static_paths([StaticPathConfig(STATIC_URL, str(FRONTEND), cache_headers=True)])
     hass.http.register_view(CarImageView())
+    hass.http.register_view(CarPhotoView())
     async_register_commands(hass)
     return True
 

@@ -7,6 +7,12 @@ collect with TeslaMate: battery and range, roads as trails of light, consumption
 temperature, months, charging prices, charging curve, battery wear, and the last drives
 and charges.
 
+![The page on a computer](docs/desktop-en.webp)
+
+![Five views on a phone](docs/phone-en.webp)
+
+The pictures show made-up data.
+
 It only reads. Nothing in the database is changed, except for one read-only login that
 the set-up creates if you ask for it.
 
@@ -32,18 +38,35 @@ Removing the integration leaves the login in the database, because it cannot del
 itself. To remove it, run this as the database administrator with the name shown in
 `\du`: `DROP OWNED BY drive_cockpit_xxxxxx; DROP ROLE drive_cockpit_xxxxxx;`
 
-## Your own picture
+## Your own photo
 
-Put `car.jpg` into a folder named `drive_cockpit` in your configuration folder. Optional:
+Press "Photo" on the page and choose a picture of your car. Then:
 
-- `front.webp` and `tail.webp`: the same picture, same size, with only those lights on
-  and everything else see-through. They make the light show.
-- `scene.json`: where the labels point, in percent of the picture:
+1. Drag and enlarge it until the car sits well. A photo taken by day is darkened to
+   match the page. A slider changes how much.
+2. Tap the headlights and tail lights. They light up in the light show, while driving
+   and while charging. If you like, tap where the temperatures and tyre pressures belong.
+3. Save.
+
+Only administrators can do this. The photo stays in your Home Assistant, in
+`drive_cockpit/<car id>/upload` in the configuration folder. The browser draws it anew
+before it is sent, so the location and date that the camera noted are gone. "Remove
+photo" brings back what was there before.
+
+Without a photo the page shows a drawn car.
+
+### Pictures prepared by hand
+
+If you edit pictures yourself, you can place them in `drive_cockpit` in the
+configuration folder (or in `drive_cockpit/<car id>` for another car). An uploaded photo
+comes first, and these files are never changed.
+
+- `car.jpg`: the car with its lights off.
+- `front.webp` and `tail.webp`, optional: the same picture, same size, with only those
+  lights on and everything else see-through.
+- `scene.json`, optional: where the labels stand, in percent of the picture, such as
   `{"pins": {"inside": [39, 27], "outside": [72, 18], "fl": [16, 75], "rl": [60, 81]}}`.
   Add `"fade": false` if the edges of the picture already run into the dark.
-
-Without a picture the page shows a drawn car. Pictures of a second car go into
-`drive_cockpit/<id>`, with the car's id from TeslaMate.
 
 ## Notes
 

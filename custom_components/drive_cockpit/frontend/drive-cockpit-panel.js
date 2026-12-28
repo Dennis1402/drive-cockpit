@@ -17,7 +17,7 @@ const TEXT = {
     trackA: "Alle gefahrenen Strecken als leuchtende Linien ohne Karte",
     drives: "Fahrten", wheel: "am Steuer", longest: "längste Fahrt", top: "Spitze",
     climb: (n) => `bergauf${n >= 2 ? `, gut ${n}-mal der Mount Everest` : ""}`, weather: "unterwegs erlebt", to: "bis",
-    tempH: (p) => (p ? `Kälte kostet dich bis zu ${p} % mehr Strom` : "Verbrauch nach Außentemperatur"),
+    tempH: (p) => (p ? `Kälte kostet dich bis zu ${p}\u00a0% mehr Strom` : "Verbrauch nach Außentemperatur"),
     tempP: (u, a, b) => `Verbrauch in Wh pro ${u} nach Außentemperatur. Am sparsamsten fährst du ${a}${b ? `, ${b}` : ""}.`,
     tempA: (x, y, v) => `zwischen ${x} und ${y} mit ${v}`, tempB: (x, y, v) => `zwischen ${x} und ${y} sind es ${v}`,
     tempN: (g, u) => `Jede Säule steht für ${g} Grad, die Zahl darunter ist die untere Grenze in ${u}.`,
@@ -37,15 +37,23 @@ const TEXT = {
     unpriced: (n) => ` ${n === 1 ? "Eine Ladung hat" : `${n} Ladungen haben`} in TeslaMate noch keinen Preis.`,
     priceT: "Preis pro kWh, die im Akku ankommt", noPrice: "ohne Preis", inCharges: (e, n) => `${e} in ${n} ${n === 1 ? "Ladung" : "Ladungen"}`,
     fast: "Andere Schnelllader", other: "Andere Orte",
-    curveT: (n) => (n ? `Unter 20 % lädt er rund ${n}-mal so schnell wie bei 80 %` : "Ladeleistung am Schnelllader"),
-    curveP: (k, l) => `Leistung am Schnelllader nach Akkustand. Rot ist der geglättete Durchschnitt, die helle Linie der Bestwert mit ${k} kW bei ${l} %.`,
-    battH: (m, p) => (p >= 0.5 ? `Der Akku hat in ${m} ${m === 1 ? "Monat" : "Monaten"} ${fmtPct(p, "de")} % Reichweite verloren` : `Die Reichweite ist seit ${m} ${m === 1 ? "Monat" : "Monaten"} stabil`),
+    curveT: (n) => (n ? `Unter 20\u00a0% lädt er rund ${n}-mal so schnell wie bei 80\u00a0%` : "Ladeleistung am Schnelllader"),
+    curveP: (k, l) => `Leistung am Schnelllader nach Akkustand. Rot ist der geglättete Durchschnitt, die helle Linie der Bestwert mit ${k} kW bei ${l}\u00a0%.`,
+    battH: (m, p) => (p >= 0.5 ? `Der Akku hat in ${m} ${m === 1 ? "Monat" : "Monaten"} ${fmtPct(p, "de")}\u00a0% Reichweite verloren` : `Die Reichweite ist seit ${m} ${m === 1 ? "Monat" : "Monaten"} stabil`),
     battNew: "So weit kommst du mit vollem Akku",
     battP: (a, b) => `Hochgerechnet auf voll geladen, Woche für Woche. Die Achse zeigt nur den Ausschnitt von ${a} bis ${b}, sonst wäre die Veränderung kaum zu sehen.`,
-    full: "bei 100 %, Schnitt der letzten 30 Tage mit Ladedaten", usable: "nutzbar, geschätzt", idle: "Verlust pro Standtag",
+    full: "bei 100\u00a0%, Schnitt der letzten 30 Tage mit Ladedaten", usable: "nutzbar, geschätzt", idle: "Verlust pro Standtag",
     logH: "Zuletzt unterwegs und an der Säule", logD: "Fahrten", logC: "Ladungen", atTemp: (c, t) => `${c} bei ${t}`,
     openDrive: "Strecke zeigen", map: "Karte", line: "Linie", close: "Schließen", noRoute: "Zu dieser Fahrt gibt es keine Punkte.", topSpeed: "Spitze",
     routeP: "Weiß ist langsam, rot ist schnell.",
+    photo: "Foto", photoT: "Foto von deinem Auto",
+    photoP: "Am besten ist das ganze Auto im Bild, von der Seite oder schräg. Das Foto bleibt in deinem Home Assistant. Aufnahmeort und Datum werden entfernt.",
+    pickPhoto: "Foto auswählen", otherPhoto: "Anderes Foto", adjust: "Lichter und Beschriftung ändern", remove: "Foto entfernen", removeAsk: "Wirklich entfernen?",
+    crop: "Zieh das Bild, bis das Auto gut sitzt.", zoom: "Größe", dim: "Abdunkeln", next: "Weiter", back: "Zurück", save: "Speichern", saving: "Speichert …",
+    marks: { front: "Scheinwerfer", tail: "Rücklichter", inside: "Innen", outside: "Draußen", fl: "Rad vorn links", fr: "Rad vorn rechts", rl: "Rad hinten links", rr: "Rad hinten rechts" },
+    markP: (m) => ({ front: "Tipp auf jeden Scheinwerfer, den man sieht.", tail: "Tipp auf jedes Rücklicht, das man sieht.", inside: "Tipp dorthin, wo die Innentemperatur hinzeigen soll.", outside: "Tipp dorthin, wo die Außentemperatur hinzeigen soll." })[m] || "Tipp auf das Rad. Dort steht dann der Reifendruck.",
+    markX: " Noch mal antippen entfernt den Punkt.", glow: "Lichtgröße",
+    photoBad: "Dieses Bild lässt sich hier nicht öffnen. Nimm ein JPEG oder PNG.", photoFail: "Das Speichern hat nicht geklappt. Versuch es noch einmal.",
     foot: "Drive Cockpit liest deine TeslaMate-Datenbank und ändert nichts daran. Kein Produkt von Tesla oder TeslaMate.",
     loading: "Lade Daten …", retry: "Erneut versuchen",
     noCar: "TeslaMate kennt noch kein Auto. Melde dich dort zuerst an.", noData: "Sobald TeslaMate Fahrten und Ladungen aufzeichnet, erscheinen sie hier.",
@@ -73,7 +81,7 @@ const TEXT = {
     tempA: (x, y, v) => `between ${x} and ${y} with ${v}`, tempB: (x, y, v) => `between ${x} and ${y} it is ${v}`,
     tempN: (g, u) => `Each column stands for ${g} degrees. The number below is its lower end in ${u}.`,
     tempF: (d) => ` Pale columns cover less than ${d}.`,
-    keys: { km: "Distance", wh: "Consumption", eur: "Cost", kwh: "Energy" },
+    keys: { km: "Distance", wh: "Usage", eur: "Cost", kwh: "Energy" },
     monthH: {
       km: (m) => `You drove the furthest in ${m}`, wh: (m) => `You used the least per distance in ${m}`,
       eur: (m) => `Charging cost the most in ${m}`, kwh: (m) => `You charged the most in ${m}`,
@@ -97,6 +105,14 @@ const TEXT = {
     logH: "Lately on the road and at the charger", logD: "Drives", logC: "Charges", atTemp: (c, t) => `${c} at ${t}`,
     openDrive: "Show route", map: "Map", line: "Line", close: "Close", noRoute: "This drive has no recorded points.", topSpeed: "top speed",
     routeP: "White is slow, red is fast.",
+    photo: "Photo", photoT: "Photo of your car",
+    photoP: "It works best with the whole car in view, from the side or at an angle. The photo stays in your Home Assistant. Its location and date are removed.",
+    pickPhoto: "Choose a photo", otherPhoto: "Another photo", adjust: "Change lights and labels", remove: "Remove photo", removeAsk: "Really remove it?",
+    crop: "Drag the picture until the car sits well.", zoom: "Size", dim: "Darken", next: "Next", back: "Back", save: "Save", saving: "Saving …",
+    marks: { front: "Headlights", tail: "Tail lights", inside: "Inside", outside: "Outside", fl: "Wheel front left", fr: "Wheel front right", rl: "Wheel rear left", rr: "Wheel rear right" },
+    markP: (m) => ({ front: "Tap every headlight you can see.", tail: "Tap every tail light you can see.", inside: "Tap where the inside temperature should point.", outside: "Tap where the outside temperature should point." })[m] || "Tap the wheel. Its tyre pressure will stand there.",
+    markX: " Tap a point again to remove it.", glow: "Light size",
+    photoBad: "This picture cannot be opened here. Use a JPEG or PNG.", photoFail: "Saving did not work. Try again.",
     foot: "Drive Cockpit reads your TeslaMate database and never changes it. Not a product of Tesla or TeslaMate.",
     loading: "Loading …", retry: "Try again",
     noCar: "TeslaMate does not know a car yet. Sign in there first.", noData: "Drives and charges appear here as soon as TeslaMate records them.",
@@ -150,7 +166,7 @@ h3{font-size:20px;line-height:1.25;font-weight:600}h1,h2,h3,.pct,.rng b,.fig b,.
 .sub{color:var(--dim);max-width:62ch;margin-top:10px}.band{padding:clamp(44px,7cqw,92px) max(5cqw,18px)}.in{max-width:1180px;margin:auto}.moss{background:var(--moss)}
 button{font:500 16px/1 "Drive Cockpit Saira",system-ui,sans-serif;color:var(--ink);background:none;border:1px solid var(--line);min-height:44px;padding:0 16px;border-radius:6px;cursor:pointer}
 button:hover{border-color:var(--dim)}button:focus-visible{outline:3px solid var(--beam);outline-offset:2px}b{font-weight:600}
-.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--night);border-color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--ink);color:var(--night);border-color:var(--ink)}
 .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));max-width:560px;margin-top:22px}.keys button{padding:0 2px;font-size:15px}
 .note{color:var(--dim);font-size:14px;margin-top:12px}
 .hero{position:relative;overflow:hidden;padding-bottom:clamp(36px,5cqw,64px)}
@@ -164,17 +180,21 @@ button:hover{border-color:var(--dim)}button:focus-visible{outline:3px solid var(
 .car.fade .pic{-webkit-mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000),linear-gradient(#0000,#000 14% 78%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000),linear-gradient(#0000,#000 14% 78%,#0000);mask-composite:intersect}
 .pic{position:absolute;inset:0}.lamp{position:absolute;inset:0;opacity:0;transition:opacity 70ms linear}
 .charging .tail{animation:pulse 2.6s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+.lamp.lit{mix-blend-mode:screen}.car.own{width:100cqw;margin:0}
 .pin{position:absolute;font-size:13px;line-height:1.25;color:var(--dim);white-space:nowrap;padding-left:8px}.pin b{display:block;color:var(--ink);font-size:17px}
 .pin::before{content:"";position:absolute;left:0;width:1px;height:calc(100% + var(--l,4cqw));background:rgba(238,243,239,.55)}.up::before{bottom:0}.dn::before{top:0}
+.pin.tip{--l:4cqw}.pin.tip.up{transform:translateY(var(--l))}.pin.tip.dn{transform:translateY(calc(-100% - var(--l)))}
+.pin.flip{padding:0 8px 0 0;text-align:right}.pin.flip::before{left:auto;right:0}.pin.tip.flip.up{transform:translate(-100%,var(--l))}.pin.tip.flip.dn{transform:translate(-100%,calc(-100% - var(--l)))}
 .read{position:relative;z-index:3;margin-top:-10cqw;padding:0 max(5cqw,18px)}.drawn+.read{margin-top:10px}
 .big{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .pct{font-size:clamp(84px,24cqw,148px);line-height:.82;font-weight:500;font-stretch:80%;letter-spacing:-.02em}.pct small{font-size:.42em;font-weight:400;margin-left:.06em}
 .rng{text-align:right;color:var(--dim);line-height:1.3}.rng b{display:block;font-size:28px;line-height:1.1;color:var(--ink)}
+.bare .big,.bare .bat,.bare .tick,.bare .note{display:none}
 .bat{position:relative;height:18px;border-radius:4px;background:#23302b;margin:20px 0 6px;overflow:hidden}
 .bat i{position:absolute;inset:0 auto 0 0;width:0;background:var(--ink);border-radius:4px 0 0 4px;transition:width .8s}.bat.low i{background:var(--red)}.charging .bat i{background:var(--leaf)}
 .charging .bat i::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:run 1.8s linear infinite}@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(280%)}}
 .tick{position:relative;height:20px;color:var(--dim);font-size:13px}.tick span{position:absolute;transform:translateX(-50%)}.tick span:first-child{transform:none}.tick span:last-child{transform:translateX(-100%);white-space:nowrap}
-.show{background:var(--red);border-color:var(--red);color:#1a0502;font-weight:600;margin-top:22px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.main{background:var(--red);border-color:var(--red);color:#1a0502;font-weight:600}.main:disabled{opacity:.6;cursor:default}
 .map .in{display:grid;gap:26px}.map canvas{width:100%;height:auto;display:block}
 .fig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px;margin-top:28px}.fig p{color:var(--dim);line-height:1.35}
 .fig b{display:block;font-size:clamp(30px,8cqw,44px);line-height:1.05;font-weight:500;font-stretch:85%;color:var(--ink)}.fig.row{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
@@ -197,10 +217,15 @@ dialog{width:min(900px,100vw);max-width:none;max-height:none;height:min(760px,10
 .dlg .way{flex:1;min-height:0;position:relative;border-radius:8px;overflow:hidden;background:var(--night)}.way canvas,.way ha-map{position:absolute;inset:0;width:100%;height:100%;display:block}
 @container (min-width:900px){
 .hero{min-height:min(820px,60cqw);padding:0}.head,.pick{max-width:1300px;margin:auto}.head{padding-top:34px}.head h1{font-size:56px}
-.car,.car.drawn{position:absolute;right:-6cqw;top:-3cqw;width:min(72cqw,1240px);margin:0}.car.drawn{right:-3cqw;top:7cqw;width:min(66cqw,1100px)}
+.car,.car.drawn{position:absolute;right:-6cqw;top:-3cqw;width:min(72cqw,1240px);margin:0}.car.drawn{right:-3cqw;top:7cqw;width:min(66cqw,1100px)}.car.own{right:0;top:56px;width:min(62cqw,1080px)}
 .read,.drawn+.read{margin:clamp(120px,15cqw,230px) auto 0;max-width:1300px;padding-bottom:56px}.read>div{width:min(36cqw,440px)}.drawn+.read>div{width:min(29cqw,400px)}
-.pin{font-size:14px}.pin b{font-size:20px}.map .in{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center}.map canvas{max-height:760px;object-fit:contain}
+.pin{font-size:14px}.pin.tip{--l:28px}.pin b{font-size:20px}.map .in{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center}.map canvas{max-height:760px;object-fit:contain}
 .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:64px}}
+.stage{position:relative;overflow:hidden;border-radius:8px;background:var(--night);width:min(100%,calc((100dvh - 330px) * 1.2197));min-width:min(100%,260px);aspect-ratio:1610/1320;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}.stage.crop{cursor:grab}.stage.mark{cursor:crosshair}.stage:focus-visible{outline:3px solid var(--beam);outline-offset:2px}
+.dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #000a,inset 0 0 0 1px #000a;pointer-events:none}.dot.off{opacity:.45}.dot span{position:absolute;left:50%;top:26px;transform:translateX(-50%);font-size:13px;font-style:normal;line-height:18px;white-space:nowrap;text-shadow:0 0 4px #000,0 0 4px #000}
+.edit{gap:14px;overflow-y:auto;height:auto;max-height:100%}#ed{height:fit-content;max-height:100dvh}.edit .ctl{margin:0}.edit .note{margin:0}.edit label{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;min-height:36px;font-size:15px}
+.edit input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--beam)}.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:0 12px;font-size:15px}.edit .ctl .end{margin-left:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 `;
 
@@ -214,7 +239,7 @@ const HTML = (t) => `<style>${CSS}</style><div class="page">
     <div class="big"><div class="pct"><span id="pc"></span><small>%</small></div><p class="rng"><b id="rg"></b><span id="rg2"></span></p></div>
     <div class="bat" id="bat" role="img"><i id="fill"></i></div>
     <div class="tick" aria-hidden="true">${[0, 20, 40, 60, 80, 100].map((v) => `<span style="left:${v}%">${v}${v === 100 ? " %" : ""}</span>`).join("")}</div>
-    <button class="show" id="show">${t.show}</button><p class="note" id="nt"></p></div></div>
+    <div class="ctl"><button class="main" id="show">${t.show}</button><button id="photo" hidden>${t.photo}</button></div><p class="note" id="nt"></p></div></div>
 </header>
 <div class="msg" id="msg" hidden><p id="msgt"></p><button id="retry">${t.retry}</button></div>
 <main id="main" hidden>
@@ -227,7 +252,9 @@ const HTML = (t) => `<style>${CSS}</style><div class="page">
 <section class="band" id="sLog"><div class="in"><h2>${t.logH}</h2><div class="two"><div id="lD"><h3>${t.logD}</h3><ul class="log" id="dl"></ul></div><div id="lC"><h3>${t.logC}</h3><ul class="log" id="cl"></ul></div></div></div></section>
 </main>
 <footer><div class="in">${t.foot}</div></footer></div>
-<dialog id="dlg" aria-labelledby="dt"><div class="dlg"><header><div><h3 id="dt"></h3><p class="note" id="ds" style="margin:2px 0 0"></p></div><button id="dc">${t.close}</button></header><div class="seg" id="view" hidden><button data-v="map">${t.map}</button><button data-v="line">${t.line}</button></div><div class="way" id="way"></div><p class="note" style="margin:0">${t.routeP}</p></div></dialog>`;
+<dialog id="dlg" aria-labelledby="dt"><div class="dlg"><header><div><h3 id="dt"></h3><p class="note" id="ds" style="margin:2px 0 0"></p></div><button id="dc">${t.close}</button></header><div class="seg" id="view" hidden><button data-v="map">${t.map}</button><button data-v="line">${t.line}</button></div><div class="way" id="way"></div><p class="note" style="margin:0">${t.routeP}</p></div></dialog>
+<dialog id="ed" aria-labelledby="et"><div class="dlg edit"><header><h3 id="et">${t.photoT}</h3><button id="ec">${t.close}</button></header><div id="eb" style="display:contents"></div><p class="note" id="ex" role="alert" hidden></p></div>
+<input type="file" id="ef" accept="image/*" hidden></dialog>`;
 
 const TEMP_COLORS = [[-10, 140, 198, 232], [0, 163, 205, 223], [10, 185, 195, 154], [17, 169, 174, 98], [25, 211, 149, 90], [35, 255, 75, 56]];
 const tempColor = (v) => {
@@ -238,6 +265,14 @@ const tempColor = (v) => {
   }
   return "rgb(255,75,56)";
 };
+// The frame that a photo is cropped to, and how a light looks: colour stops from the middle outwards.
+const FRAME = 1610 / 1320;
+const GLOW = {
+  front: "#fff 0 6%,rgba(234,245,250,.9) 12%,rgba(213,230,238,.35) 34%,rgba(213,230,238,.1) 62%,transparent",
+  tail: "#ffd9cf 0 5%,rgba(255,96,72,.95) 12%,rgba(255,75,56,.4) 34%,rgba(255,60,40,.1) 62%,transparent",
+};
+const glow = (kind, points, size, ratio) => points.map(([x, y]) => `radial-gradient(ellipse ${size}% ${size * ratio}% at ${x}% ${y}%,${GLOW[kind]})`).join(",");
+const darken = (dim) => (dim ? `brightness(${1 - dim}) saturate(${1 - dim * 0.4})` : "");
 const speedColor = (f, a = 1) => `rgba(255,${Math.round(255 - 180 * f)},${Math.round(255 - 199 * f)},${a})`;
 const smooth = (rows, key, reach = 3) => rows.map((r) => {
   const near = rows.filter((x) => Math.abs(x.level - r.level) <= reach);
@@ -307,6 +342,11 @@ class DriveCockpitPanel extends HTMLElement {
     $("cars").onclick = (e) => { const b = e.target.closest("button"); if (b) this._select(+b.dataset.id); };
     $("dl").onclick = (e) => { const b = e.target.closest("button"); if (b) this._route(this._stats.drives[+b.dataset.i]); };
     $("view").onclick = (e) => { const b = e.target.closest("button"); if (b) this._show(b.dataset.v); };
+    $("photo").hidden = !this._hass.user?.is_admin;
+    $("photo").onclick = () => this._edit();
+    $("ec").onclick = () => $("ed").close();
+    $("ef").onchange = (e) => { const file = e.target.files[0]; e.target.value = ""; if (file) this._pick(file); };
+    $("ed").addEventListener("close", () => { this._e = null; $("eb").replaceChildren(); });
     for (const id of ["cu", "ra"]) {
       const svg = $(id);
       this._resize.observe(svg);
@@ -317,18 +357,21 @@ class DriveCockpitPanel extends HTMLElement {
 
   // ---- numbers in the user's language and units
 
-  _n(x, d = 0) { return (x ?? 0).toLocaleString(this._lang, { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/^-/, "−"); }
+  _n(x, d = 0) { return (x ?? 0).toLocaleString(this._lang, { minimumFractionDigits: d, maximumFractionDigits: d, signDisplay: "negative" }).replace(/^-/, "−"); }
   get _k() { return this._units.length === "mi" ? 0.621371 : 1; }
-  _len(x, d = 0) { return `${this._n(x * this._k, d)} ${this._units.length}`; }
+  _len(x, d = 0) { return `${this._n(x * this._k, d)}\u00a0${this._units.length}`; }
   _speed(x) { return `${this._n(x * this._k)} ${this._units.length === "mi" ? "mph" : "km/h"}`; }
   _deg(c) { return this._units.temperature === "F" ? c * 1.8 + 32 : c; }
-  _temp(c, d = 0) { return `${this._n(this._deg(c), d)} °${this._units.temperature}`; }
+  _temp(c, d = 0) { return `${this._n(this._deg(c), d)}\u00a0°${this._units.temperature}`; }
   _tyre(b) { return this._units.pressure === "psi" ? `${this._n(b * 14.5038)} psi` : `${this._n(b, 1)} bar`; }
   _money(x) { return x.toLocaleString(this._lang, { style: "currency", currency: this._hass.config.currency || "EUR" }); }
   _dur(m) { return m < 60 ? `${m} min` : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")} h`; }
   _date(v, o) { return new Intl.DateTimeFormat(this._lang, { timeZone: this._hass.config.time_zone, ...o }).format(typeof v === "string" ? new Date(v) : v); }
   _day(v) { return this._date(v, { day: "2-digit", month: "2-digit" }); }
-  _time(v) { return this._date(v, { hour: "2-digit", minute: "2-digit" }); }
+  _time(v) {
+    const choice = this._hass.locale?.time_format, hour12 = choice === "12" ? true : choice === "24" ? false : undefined;
+    return this._date(v, { hour: this._lang.startsWith("de") ? "2-digit" : "numeric", minute: "2-digit", hour12 }).replace(/\s/g, "\u00a0");
+  }
   _monthName(key, month = "long") { const [y, m] = key.split("-"); return new Intl.DateTimeFormat(this._lang, { month, timeZone: "UTC" }).format(new Date(Date.UTC(+y, +m - 1, 15))); }
   _ago(v) {
     const key = (d) => this._date(d, { dateStyle: "short" }), t = this._t, d = key(v);
@@ -413,14 +456,24 @@ class DriveCockpitPanel extends HTMLElement {
   _scene() {
     const box = this._$("car"), scene = this._car.scene;
     this._pins = scene ? scene.pins || {} : DRAWN.pins;
-    box.className = `car ${scene ? (scene.fade === false ? "" : "fade") : "drawn"}`;
-    box.style.setProperty("--ratio", scene ? 1610 / 1320 : DRAWN.ratio);
+    box.className = `car ${scene ? `${scene.fade === false ? "" : "fade"} ${scene.uploaded ? "own" : ""}` : "drawn"}`;
+    box.style.setProperty("--ratio", scene ? FRAME : DRAWN.ratio);
     const layer = (n) => (scene ? (scene[n] ? `<img src="${esc(scene[n])}" alt="">` : "") : DRAWN[n]);
     box.innerHTML = `<div class="pic">${layer(scene ? "car" : "base")}<div class="lamp front">${layer("front")}</div><div class="lamp tail">${layer("tail")}</div></div><div id="pins"></div>`;
     const photo = scene && box.querySelector("img");
-    if (photo) photo.onload = () => box.style.setProperty("--ratio", photo.naturalWidth / photo.naturalHeight);
     this._lamps = [box.querySelector(".front"), box.querySelector(".tail")];
-    this._hasLamps = !scene || !!(scene.front || scene.tail);
+    const light = (ratio) => ["front", "tail"].forEach((kind, i) => {
+      const points = scene?.lights?.[kind] || [];
+      if (!points.length) return;
+      this._lamps[i].classList.add("lit");
+      this._lamps[i].style.background = glow(kind, points, scene.size, ratio);
+    });
+    if (photo) {
+      photo.style.filter = darken(scene.dim);
+      photo.onload = () => { const ratio = photo.naturalWidth / photo.naturalHeight; box.style.setProperty("--ratio", ratio); light(ratio); };
+    }
+    light(FRAME);
+    this._hasLamps = !scene || !!(scene.front || scene.tail || scene.lights?.front.length || scene.lights?.tail.length);
     this._$("show").hidden = !this._hasLamps;
   }
 
@@ -442,7 +495,8 @@ class DriveCockpitPanel extends HTMLElement {
       : v.state === "charging" && v.power != null ? `${this._n(v.power)} kW` : v.date ? t.seen(this._ago(v.date)) : "";
     $("hero").classList.toggle("charging", v.state === "charging" && !this._playing);
     if (!this._playing) this._rest();
-    $("read").hidden = v.battery == null;
+    $("read").hidden = false;
+    $("read").classList.toggle("bare", v.battery == null);
     if (v.battery == null) return;
     $("pc").textContent = v.battery;
     $("fill").style.width = `${v.battery}%`;
@@ -457,11 +511,188 @@ class DriveCockpitPanel extends HTMLElement {
     if (v.outside != null) values.outside = this._temp(v.outside, 1);
     for (const w of ["fl", "fr", "rl", "rr"]) if (v.tyres?.[w]) values[w] = this._tyre(v.tyres[w]);
     const pinned = Object.keys(values).filter((k) => this._pins[k]);
-    $("pins").innerHTML = pinned.map((k) => `<span class="pin ${this._pins[k][1] > 50 ? "up" : "dn"}" style="left:${this._pins[k][0]}%;top:${this._pins[k][1]}%"><b>${values[k]}</b>${t[k]}</span>`).join("");
+    const tips = this._car.scene?.tips, below = (y) => y > 50 || (tips && y < 18);
+    $("pins").innerHTML = pinned.map((k) => `<span class="pin ${below(this._pins[k][1]) ? "up" : "dn"} ${tips ? "tip" : ""} ${tips && this._pins[k][0] > 72 ? "flip" : ""}" style="left:${this._pins[k][0]}%;top:${this._pins[k][1]}%"><b>${values[k]}</b>${t[k]}</span>`).join("");
     const rest = Object.keys(values).filter((k) => !pinned.includes(k));
     const air = rest.filter((k) => k === "inside" || k === "outside").map((k) => `${t[k]} ${values[k]}`).join(", ");
     const tyres = rest.filter((k) => k.length === 2).map((k) => `${t[k]} ${values[k]}`).join(", ");
     $("nt").textContent = [air && air[0].toUpperCase() + air.slice(1), tyres && `${t.tyres}: ${tyres}`, v.odometer && `${t.odo} ${this._len(v.odometer)}`, v.version && `${t.software} ${v.version}`].filter(Boolean).map((s) => `${s}.`).join(" ");
+  }
+
+  // ---- the owner's photo
+
+  _edit() {
+    const scene = this._car.scene, own = scene?.uploaded;
+    this._e = { car: this._car.id, pins: {}, lights: { front: [], tail: [] }, size: 10, dim: 0, zoom: 1, x: 0.5, y: 0.5 };
+    this._say("");
+    this._pane(`<p class="sub" style="margin:0">${this._t.photoP}</p><div class="ctl"><button class="main" id="eChoose">${own ? this._t.otherPhoto : this._t.pickPhoto}</button>${own ? `<button id="eAdjust">${this._t.adjust}</button><button id="eDrop">${this._t.remove}</button>` : ""}</div>`);
+    const $ = (x) => this._$(x);
+    $("eChoose").onclick = () => $("ef").click();
+    if (own) {
+      $("eAdjust").onclick = () => this._adjust(scene);
+      $("eDrop").onclick = (e) => {
+        if (e.target.dataset.sure) this._send("DELETE", null, e.target);
+        else { e.target.dataset.sure = "1"; e.target.textContent = this._t.removeAsk; }
+      };
+    }
+    $("ed").showModal();
+  }
+
+  _say(text) { this._$("ex").hidden = !text; this._$("ex").textContent = text; }
+  _pane(html) { this._$("eb").innerHTML = html; }
+
+  async _load(url) {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    if (!img.naturalWidth) throw new Error("empty");
+    return img;
+  }
+
+  async _pick(file) {
+    const url = URL.createObjectURL(file), e = this._e;
+    try {
+      const img = await this._load(url), small = document.createElement("canvas"), g = small.getContext("2d");
+      if (this._e !== e) return;
+      small.width = small.height = 24;
+      g.drawImage(img, 0, 0, 24, 24);
+      const d = g.getImageData(0, 0, 24, 24).data;
+      let sum = 0;
+      for (let i = 0; i < d.length; i += 4) sum += (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255;
+      // The page is dark, so a photo taken by day starts out darkened to match.
+      Object.assign(e, { img, zoom: 1, x: 0.5, y: 0.5, dim: Math.round(Math.min(0.6, Math.max(0, sum / 576 - 0.22) * 1.5) * 20) / 20, pins: {}, lights: { front: [], tail: [] }, blob: null, shot: null });
+      this._say("");
+      this._crop();
+    } catch { this._say(this._t.photoBad); } finally { URL.revokeObjectURL(url); }
+  }
+
+  async _adjust(scene) {
+    const e = this._e;
+    try {
+      const img = await this._load(scene.car);
+      if (this._e !== e) return;
+      Object.assign(e, { shot: img, blob: null, pins: structuredClone(scene.pins || {}), lights: structuredClone(scene.lights || e.lights), size: scene.size ?? 10, dim: scene.dim ?? 0 });
+      this._marks();
+    } catch { this._say(this._t.photoFail); }
+  }
+
+  // Draws the chosen part. Drawing it anew also leaves out everything the camera noted in the file.
+  _draw(canvas) {
+    const { img, zoom, x, y } = this._e, W = canvas.width, H = canvas.height;
+    const s = Math.max(W / img.naturalWidth, H / img.naturalHeight) * zoom, w = img.naturalWidth * s, h = img.naturalHeight * s;
+    canvas.getContext("2d").drawImage(img, (W - w) * x, (H - h) * y, w, h);
+    return [W - w, H - h];
+  }
+
+  _range(id, label, min, max, value) { return `<label for="${id}">${label}<input type="range" id="${id}" min="${min}" max="${max}" step="1" value="${value}"></label>`; }
+
+  _crop() {
+    const e = this._e, t = this._t, $ = (x) => this._$(x);
+    this._pane(`<div class="stage crop" id="stage" tabindex="0" role="application" aria-label="${t.crop}"><canvas width="966" height="792" id="eCv"></canvas></div><p class="note">${t.crop}</p>
+      ${this._range("eZoom", t.zoom, 100, 400, e.zoom * 100)}${this._range("eDim", t.dim, 0, 85, e.dim * 100)}
+      <div class="ctl"><button id="eOther">${t.otherPhoto}</button><button class="main end" id="eNext">${t.next}</button></div>`);
+    const cv = $("eCv"), stage = $("stage");
+    let room = [0, 0];
+    const show = () => { cv.style.filter = darken(e.dim); room = this._draw(cv); };
+    const move = (dx, dy) => {
+      const k = cv.width / stage.clientWidth;
+      if (room[0]) e.x = Math.min(1, Math.max(0, e.x + dx * k / room[0]));
+      if (room[1]) e.y = Math.min(1, Math.max(0, e.y + dy * k / room[1]));
+      show();
+    };
+    let at = null;
+    stage.onpointerdown = (v) => { stage.setPointerCapture(v.pointerId); at = [v.clientX, v.clientY]; };
+    stage.onpointermove = (v) => { if (!at) return; move(v.clientX - at[0], v.clientY - at[1]); at = [v.clientX, v.clientY]; };
+    stage.onpointerup = stage.onpointercancel = () => { at = null; };
+    stage.onkeydown = (v) => { const d = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[v.key]; if (d) { v.preventDefault(); move(...d); } };
+    $("eZoom").oninput = (v) => { e.zoom = v.target.value / 100; show(); };
+    $("eDim").oninput = (v) => { e.dim = v.target.value / 100; show(); };
+    $("eOther").onclick = () => $("ef").click();
+    $("eNext").onclick = async () => {
+      const out = document.createElement("canvas");
+      out.width = 1610; out.height = 1320;
+      this._draw(out);
+      const blob = await new Promise((done) => out.toBlob(done, "image/jpeg", 0.86));
+      if (this._e !== e) return;
+      if (!blob) { this._say(t.photoBad); return; }
+      Object.assign(e, { shot: out, blob });
+      this._marks();
+    };
+    show();
+  }
+
+  _marks() {
+    const e = this._e, t = this._t, $ = (x) => this._$(x), kinds = Object.keys(t.marks);
+    let kind = "front", last = null;
+    this._pane(`<div class="stage mark" id="stage" tabindex="0" role="application"><canvas width="966" height="792" id="eCv"></canvas><div class="lamp lit" id="eFront" style="opacity:1"></div><div class="lamp lit" id="eTail" style="opacity:1"></div><div id="eDots"></div></div>
+      <p class="note" id="eHint" aria-live="polite"></p><div class="chips" id="eKinds">${kinds.map((k) => `<button data-k="${k}">${t.marks[k]}</button>`).join("")}</div>
+      ${this._range("eSize", t.glow, 3, 30, e.size)}${e.blob ? "" : this._range("eDim", t.dim, 0, 85, e.dim * 100)}
+      <div class="ctl">${e.blob ? `<button id="eBack">${t.back}</button>` : ""}<button class="main end" id="eSave">${t.save}</button></div>`);
+    const stage = $("stage"), cv = $("eCv");
+    cv.getContext("2d").drawImage(e.shot, 0, 0, cv.width, cv.height);
+    const show = () => {
+      cv.style.filter = darken(e.dim);
+      $("eFront").style.background = glow("front", e.lights.front, e.size, FRAME);
+      $("eTail").style.background = glow("tail", e.lights.tail, e.size, FRAME);
+      const all = [...["front", "tail"].flatMap((k) => e.lights[k].map((p) => [k, p])), ...Object.entries(e.pins)];
+      $("eDots").innerHTML = all.map(([k, [x, y]]) => `<i class="dot ${k === kind ? "" : "off"}" style="left:${x}%;top:${y}%">${k in e.lights ? "" : `<span>${t.marks[k]}</span>`}</i>`).join("");
+      $("eHint").textContent = t.markP(kind) + ((e.lights[kind]?.length || e.pins[kind]) ? t.markX : "");
+      for (const b of $("eKinds").children) b.setAttribute("aria-pressed", b.dataset.k === kind);
+    };
+    const put = (x, y) => {
+      const near = ([a, b]) => Math.hypot((a - x) * FRAME, b - y) < 4, round = (v) => Math.round(Math.min(100, Math.max(0, v)) * 10) / 10, p = [round(x), round(y)];
+      const list = e.lights[kind];
+      if (list) {
+        const hit = list.findIndex(near);
+        if (hit >= 0) list.splice(hit, 1);
+        else { if (list.length === 4) list.shift(); list.push(p); }
+      } else if (e.pins[kind] && near(e.pins[kind])) delete e.pins[kind];
+      else e.pins[kind] = p;
+      last = e.lights[kind] ? e.lights[kind].at(-1) : e.pins[kind];
+      show();
+    };
+    stage.onclick = (v) => { const b = stage.getBoundingClientRect(); put((v.clientX - b.left) / b.width * 100, (v.clientY - b.top) / b.height * 100); };
+    // By keyboard: Enter sets a point in the middle, the arrows move it.
+    stage.onkeydown = (v) => {
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[v.key];
+      if (v.key === "Enter") { v.preventDefault(); put(50, 50); }
+      if (d && last) { v.preventDefault(); d.forEach((n, i) => { last[i] = Math.min(100, Math.max(0, last[i] + n)); }); show(); }
+    };
+    $("eKinds").onclick = (v) => { const b = v.target.closest("button"); if (b) { kind = b.dataset.k; last = e.lights[kind] ? e.lights[kind].at(-1) : e.pins[kind]; show(); } };
+    $("eSize").oninput = (v) => { e.size = +v.target.value; show(); };
+    if ($("eDim")) $("eDim").oninput = (v) => { e.dim = v.target.value / 100; show(); };
+    if ($("eBack")) $("eBack").onclick = () => this._crop();
+    $("eSave").onclick = (v) => {
+      const form = new FormData();
+      if (e.blob) form.append("photo", e.blob, "car.jpg");
+      form.append("scene", JSON.stringify({ pins: e.pins, lights: e.lights, size: e.size, dim: e.dim, tips: true, fade: true }));
+      this._send("POST", form, v.target);
+    };
+    show();
+  }
+
+  async _send(method, body, button) {
+    const e = this._e, label = button.textContent;
+    button.disabled = true;
+    if (method === "POST") button.textContent = this._t.saving;
+    this._say("");
+    try {
+      const answer = await this._hass.fetchWithAuth(`/api/drive_cockpit/photo/${e.car}`, { method, body });
+      if (!answer.ok) throw new Error(String(answer.status));
+      const { cars } = await this._ask("cars");
+      this._cars = cars;
+      this._car = cars.find((c) => c.id === this._car.id) || this._car;
+      this._stop();
+      this._scene();
+      if (this._live) this._hero();
+      this._$("ed").close();
+      this._$("hero").scrollIntoView({ block: "start" });
+      if (method === "POST" && !this._calm && this._hasLamps) this._timers.push(setTimeout(() => this._play(HELLO), 700));
+    } catch {
+      button.disabled = false;
+      button.textContent = label;
+      this._say(this._t.photoFail);
+    }
   }
 
   // ---- sections
@@ -568,7 +799,7 @@ class DriveCockpitPanel extends HTMLElement {
     $("battH").textContent = b.days >= 60 && b.start ? t.battH(months, (1 - b.now / b.start) * 100) : t.battNew;
     const figs = [[this._len(b.now), t.full]];
     if (b.efficiency) figs.push([`${this._n(b.now * b.efficiency, 1)} kWh`, t.usable]);
-    if (b.loss > 0) figs.push([this._len(b.loss, 1), t.idle]);
+    if (b.loss >= 0.1) figs.push([this._len(b.loss, 1), t.idle]);
     $("battF").innerHTML = figs.map(([v, l]) => `<p><b>${v}</b>${l}</p>`).join("");
     this._plots();
   }

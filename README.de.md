@@ -7,6 +7,12 @@ die TeslaMate bei dir schon sammelt: Akku und Reichweite, gefahrene Strecken als
 Lichtspur, Verbrauch nach Temperatur, Monate, Ladepreise, Ladekurve, Akkuverschleiß und
 die letzten Fahrten und Ladungen.
 
+![Die Seite am Rechner](docs/desktop-de.webp)
+
+![Fünf Ansichten am Handy](docs/phone-de.webp)
+
+Die Bilder zeigen erfundene Daten.
+
 Drive Cockpit liest nur. In der Datenbank ändert es nichts, bis auf einen Lesezugang,
 den die Einrichtung auf Wunsch anlegt.
 
@@ -33,19 +39,37 @@ Entfernst du die Integration, bleibt der Zugang in der Datenbank, denn er kann s
 nicht selbst löschen. Der Verwalter der Datenbank entfernt ihn mit dem Namen, den `\du`
 zeigt: `DROP OWNED BY drive_cockpit_xxxxxx; DROP ROLE drive_cockpit_xxxxxx;`
 
-## Eigenes Bild
+## Eigenes Foto
 
-Leg `car.jpg` in einen Ordner `drive_cockpit` in deinem Konfigurationsordner. Wenn du
-magst, dazu:
+Drück auf der Seite auf „Foto“ und wähl ein Bild von deinem Auto. Danach:
 
-- `front.webp` und `tail.webp`: dasselbe Bild in derselben Größe, nur mit diesen
-  Lichtern an und sonst durchsichtig. Daraus entsteht die Lichtshow.
-- `scene.json`: wohin die Beschriftungen zeigen, in Prozent des Bildes:
+1. Zieh und vergrößere es, bis das Auto gut sitzt. Ein Foto bei Tag wird passend zur
+   Seite abgedunkelt. Wie stark, stellst du mit einem Regler ein.
+2. Tipp auf Scheinwerfer und Rücklichter. Sie leuchten dann in der Lichtshow, beim
+   Fahren und beim Laden. Wenn du magst, tipp auch an, wo Temperaturen und Reifendruck
+   stehen sollen.
+3. Speichern.
+
+Das können nur Administratoren. Das Foto bleibt in deinem Home Assistant, im
+Konfigurationsordner unter `drive_cockpit/<ID des Autos>/upload`. Der Browser zeichnet
+es vor dem Senden neu, dadurch verschwinden Aufnahmeort und Datum. „Foto entfernen“
+bringt zurück, was vorher da war.
+
+Ohne Foto zeigt die Seite ein gezeichnetes Auto.
+
+### Selbst bearbeitete Bilder
+
+Wer Bilder selbst bearbeitet, legt sie in den Ordner `drive_cockpit` im
+Konfigurationsordner (für ein weiteres Auto in `drive_cockpit/<ID des Autos>`). Ein
+hochgeladenes Foto hat Vorrang, diese Dateien werden nie verändert.
+
+- `car.jpg`: das Auto mit ausgeschaltetem Licht.
+- `front.webp` und `tail.webp`, wenn du magst: dasselbe Bild in derselben Größe, nur mit
+  diesen Lichtern an und sonst durchsichtig.
+- `scene.json`, wenn du magst: wo die Beschriftungen stehen, in Prozent des Bildes, zum
+  Beispiel
   `{"pins": {"inside": [39, 27], "outside": [72, 18], "fl": [16, 75], "rl": [60, 81]}}`.
   Mit `"fade": false` bleiben die Ränder, wie sie sind.
-
-Ohne Bild zeigt die Seite ein gezeichnetes Auto. Bilder für ein zweites Auto gehören in
-`drive_cockpit/<id>`, mit der ID des Autos aus TeslaMate.
 
 ## Gut zu wissen
 
