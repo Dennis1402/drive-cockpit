@@ -2,10 +2,17 @@
 
 [English](README.md)
 
-Eine Seite für dein Auto in der Seitenleiste von Home Assistant. Sie zeigt die Daten,
-die TeslaMate bei dir schon sammelt: Akku und Reichweite, gefahrene Strecken als
-Lichtspur, Verbrauch nach Temperatur, Monate, Ladepreise, Ladekurve, Akkuverschleiß und
-die letzten Fahrten und Ladungen.
+Eine Seite für dein Auto in der Seitenleiste von Home Assistant, aus den Daten, die
+TeslaMate bei dir schon sammelt. Vier Ansichten:
+
+- **Jetzt:** das Auto mit Akku, Reichweite, Temperaturen und Reifen, die letzte Fahrt und
+  Ladung, dazu dieser Monat neben dem vorigen.
+- **Fahrten:** alle gefahrenen Strecken als Lichtspur, jede Fahrt mit einer eigenen,
+  Monate, und wie viel mehr das Auto bei Kälte braucht.
+- **Laden:** Kosten, Preis nach Ort, jede Ladung mit eigener Kurve, Monate und dein
+  Durchschnitt am Schnelllader.
+- **Akku:** Reichweite mit vollem Akku Woche für Woche, nutzbare Energie, Verlust im
+  Stand.
 
 ![Die Seite am Rechner](docs/desktop-de.webp)
 
@@ -15,7 +22,7 @@ Die Bilder zeigen erfundene Daten.
 
 Tipp auf eine Fahrt, um ihre Strecke auf der Karte zu sehen. Tipp auf eine Ladung, um
 ihre Ladekurve zu sehen, nach Akkustand oder nach Zeit, neben deinem Durchschnitt am
-Schnelllader.
+Schnelllader. Tipp auf das Auto für die Lichtshow.
 
 Drive Cockpit liest nur. In der Datenbank ändert es nichts, bis auf einen Lesezugang,
 den die Einrichtung auf Wunsch anlegt.

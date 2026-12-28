@@ -216,6 +216,7 @@ button:hover{border-color:var(--dim)}button:focus-visible{outline:3px solid var(
 .wide .cock{position:sticky;top:0;height:100vh;display:flex;flex-direction:column}.wide .head{padding-top:30px}.wide .head h1{font-size:46px}.wide .car{flex:none;margin-top:auto}.wide .car.drawn{margin-top:auto}.wide .read{margin-bottom:auto;padding-bottom:30px}.wide .cock{overflow:hidden auto;scrollbar-width:none}.wide .ctl.car-ctl{margin-top:28px}
 .wide .panes{background:var(--ground);transition:background .3s;min-height:100vh;padding:0 clamp(28px,5cqw,64px) 60px}.wide .panes>*{max-width:760px;margin-inline:auto}.wide .trail{width:100%;margin-left:0}
 .wide .tabs{position:sticky;top:0;bottom:auto;background:var(--ground);transition:background .3s;border-top:0;border-bottom:1px solid var(--line);padding:0;grid-template-columns:repeat(4,auto);justify-content:start;gap:4px;margin-bottom:0}.wide .tabs button{display:flex;align-items:center;gap:8px;min-height:68px;padding:0 18px 0 0;font-size:16px;margin-right:14px}.wide .tabs svg{width:22px;height:22px}.wide .tabs button::before{top:auto;bottom:-1px;left:0;transform:none;border-radius:3px 3px 0 0}.wide .tabs button[aria-selected=true]::before{width:calc(100% - 18px)}
+@container (max-width:380px){.sums td:nth-child(2){font-size:18px}.sums td,.sums thead th+th{padding-left:8px}.sums th,.sums tbody th,.sums td{font-size:15px}}
 @container (min-width:640px){.pair{display:grid;grid-template-columns:1fr 1fr;gap:0 36px}.pair li+li{border-top:0}}
 .fig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}.fig p{color:var(--dim);line-height:1.35}.fig b{display:block;font-size:30px;line-height:1.05;font-weight:500;font-stretch:85%;font-style:italic;color:var(--ink)}
 .cols{display:flex;align-items:flex-end;gap:clamp(4px,1cqw,12px);height:220px}
@@ -257,7 +258,7 @@ const HTML = (t) => `<style>${CSS}</style><div class="app" id="app" data-tab="no
 <div class="panes" id="panes">
 <div class="msg" id="msg" hidden><p id="msgt"></p><button id="retry">${t.retry}</button></div>
 <main id="main" hidden>
-<div class="pane" id="p-now" role="tabpanel" aria-labelledby="t-now" tabindex="-1"><ul class="list pair" id="last"></ul><section class="block" id="sNow"><table class="sums" id="sums"></table></section>
+<div class="pane" id="p-now" role="tabpanel" aria-labelledby="t-now" tabindex="-1"><p class="note" id="noN" hidden>${t.noData}</p><ul class="list pair" id="last"></ul><section class="block" id="sNow"><table class="sums" id="sums"></table></section>
   <div class="ctl car-ctl" id="ctl"><button id="show">${t.show}</button><button id="photo" hidden>${t.photo}</button></div><dl class="spec" id="nt"></dl></div>
 <div class="pane" id="p-drive" role="tabpanel" aria-labelledby="t-drive" tabindex="-1" hidden><p class="note" id="noD" hidden>${t.noDrives}</p>
   <section class="block" id="sMap"><p class="huge" id="km"></p><p class="dim" id="kmP"></p><canvas class="trail" id="cv" role="img" aria-label="${t.trackA}" hidden></canvas><dl class="spec" id="facts"></dl></section>
@@ -481,6 +482,7 @@ class DriveCockpitPanel extends HTMLElement {
     this._rows = { dl: 6, cl: 6 };
     $("st").textContent = $("st2").textContent = "";
     this._live = this._stats = null;
+    $("nt").textContent = $("last").textContent = "";
     this._statsAt = 0;
     this._stop();
     this._scene();
@@ -507,8 +509,7 @@ class DriveCockpitPanel extends HTMLElement {
         this._statsAt = Date.now();
         this._sections();
       }
-      const empty = !this._stats.facts.drives && !this._stats.facts.charges;
-      this._message(empty ? this._t.noData : "", false);
+      this._message("");
     } catch (err) {
       if (this._car !== car) return;
       this._message(this._failed(err));
@@ -784,6 +785,7 @@ class DriveCockpitPanel extends HTMLElement {
   _sections() {
     const $ = (x) => this._$(x), t = this._t, s = this._stats, f = s.facts, len = this._units.length;
     $("main").hidden = false;
+    $("noN").hidden = !!(f.drives || f.charges);
     $("noD").hidden = !!f.drives;
     $("noC").hidden = !!f.charges;
     $("sMap").hidden = !f.drives;
