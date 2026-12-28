@@ -2,16 +2,26 @@
 
 [Deutsche Anleitung](README.de.md)
 
-A page for your car in the Home Assistant sidebar. It shows data that you already
-collect with TeslaMate: battery and range, roads as trails of light, consumption by
-temperature, months, charging prices, charging curve, battery wear, and the last drives
-and charges.
+A page for your car in the Home Assistant sidebar, made from the data that you already
+collect with TeslaMate. Four views:
+
+- **Now:** the car with battery, range, temperatures and tyres, the last drive and
+  charge, and this month beside the one before.
+- **Drives:** every road you have driven as a trail of light, each drive with a trail of
+  its own, months, and how much more the car needs in the cold.
+- **Charging:** cost, price by place, each charge with its own curve, months, and your
+  average at fast chargers.
+- **Battery:** range on a full charge week by week, usable energy, loss while parked.
 
 ![The page on a computer](docs/desktop-en.webp)
 
 ![Five views on a phone](docs/phone-en.webp)
 
 The pictures show made-up data.
+
+Tap a drive to see its route on the map. Tap a charge to see its charging curve, by
+battery level or by time, next to your fast-charging average. Tap the car for the light
+show.
 
 It only reads. Nothing in the database is changed, except for one read-only login that
 the set-up creates if you ask for it.
