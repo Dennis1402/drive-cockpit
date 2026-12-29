@@ -9,8 +9,9 @@ collect with TeslaMate. Four views:
   charge, and this month beside the one before.
 - **Drives:** every road you have driven as a trail of light, each drive with a trail of
   its own, months, and how much more the car needs in the cold.
-- **Charging:** cost, price by place, each charge with its own curve, months, and your
-  average at fast chargers.
+- **Charging:** cost, how much energy came from the charger, how much reached the battery
+  and how much was lost, price by place, each charge with its own curve, months, and
+  your average at fast chargers.
 - **Battery:** range on a full charge week by week, usable energy, loss while parked.
 
 ![The page on a computer](docs/desktop-en.webp)
@@ -20,8 +21,8 @@ collect with TeslaMate. Four views:
 The pictures show made-up data.
 
 Tap a drive to see its route on the map. Tap a charge to see its charging curve, by
-battery level or by time, next to your fast-charging average. Tap the car for the light
-show.
+battery level or by time, next to your fast-charging average, and what was lost on the
+way to the battery. Tap a month to read its value. Tap the car for the light show.
 
 It only reads. Nothing in the database is changed, except for one read-only login that
 the set-up creates if you ask for it.
@@ -82,6 +83,10 @@ comes first, and these files are never changed.
 
 - Consumption is the usual estimate from lost range and the car's efficiency value.
 - A charge or drive that TeslaMate never closed is not counted.
+- The price per kWh is based on the energy from the charger. TeslaMate works it out from
+  what the car reports, so your bill may differ slightly. If the value is missing, the
+  energy in the battery counts. Charges with gaps in the recording are left out of the
+  losses.
 - The trails contain no coordinates. The route of a single drive does, and is shown on
   Home Assistant's own map.
 

@@ -9,8 +9,9 @@ TeslaMate bei dir schon sammelt. Vier Ansichten:
   Ladung, dazu dieser Monat neben dem vorigen.
 - **Fahrten:** alle gefahrenen Strecken als Lichtspur, jede Fahrt mit einer eigenen,
   Monate, und wie viel mehr das Auto bei Kälte braucht.
-- **Laden:** Kosten, Preis nach Ort, jede Ladung mit eigener Kurve, Monate und dein
-  Durchschnitt am Schnelllader.
+- **Laden:** Kosten, wie viel Strom aus der Säule kam, wie viel davon im Akku ankam und
+  wie viel verloren ging, Preis nach Ort, jede Ladung mit eigener Kurve, Monate und
+  dein Durchschnitt am Schnelllader.
 - **Akku:** Reichweite mit vollem Akku Woche für Woche, nutzbare Energie, Verlust im
   Stand.
 
@@ -22,7 +23,8 @@ Die Bilder zeigen erfundene Daten.
 
 Tipp auf eine Fahrt, um ihre Strecke auf der Karte zu sehen. Tipp auf eine Ladung, um
 ihre Ladekurve zu sehen, nach Akkustand oder nach Zeit, neben deinem Durchschnitt am
-Schnelllader. Tipp auf das Auto für die Lichtshow.
+Schnelllader, und was auf dem Weg in den Akku verloren ging. Tipp auf einen Monat, um
+seinen Wert zu lesen. Tipp auf das Auto für die Lichtshow.
 
 Drive Cockpit liest nur. In der Datenbank ändert es nichts, bis auf einen Lesezugang,
 den die Einrichtung auf Wunsch anlegt.
@@ -87,6 +89,10 @@ hochgeladenes Foto hat Vorrang, diese Dateien werden nie verändert.
 - Der Verbrauch ist die übliche Schätzung aus verlorener Reichweite und dem
   Effizienzwert des Autos.
 - Ladungen und Fahrten, die TeslaMate nie abgeschlossen hat, zählen nicht mit.
+- Der Preis pro kWh bezieht sich auf den Strom aus der Säule. TeslaMate errechnet diese
+  Menge aus den Werten des Autos, die Rechnung kann leicht davon abweichen. Fehlt der
+  Wert, zählt die Energie im Akku. Ladungen mit Lücken in der Aufzeichnung zählen beim
+  Verlust nicht mit.
 - Die Lichtspur enthält keine Koordinaten. Die Strecke einer einzelnen Fahrt schon. Sie
   erscheint auf der Karte von Home Assistant.
 
