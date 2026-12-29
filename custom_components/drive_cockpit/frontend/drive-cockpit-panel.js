@@ -225,7 +225,7 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .tabs button:hover,.tabs button[aria-selected=true]{color:var(--ink)}.tabs button[aria-selected=true]{font-weight:600}.tabs button:focus-visible{outline-offset:-3px}
 /* phone: away from "now" the car makes room */
 .app:not(.wide):not([data-tab=now]) .cock{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--ground) 55%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
-.app:not(.wide):not([data-tab=now]) :is(.pick,.car,.read,.head p){display:none}.app:not(.wide):not([data-tab=now]) .head{align-items:center;padding-top:calc(8px + var(--top));padding-bottom:8px}.app:not(.wide):not([data-tab=now]) .head h1{font-size:23px}.app:not(.wide):not([data-tab=now]) .who{align-items:center}.app:not(.wide):not([data-tab=now]) .menu{margin-top:0}
+.app:not(.wide):not([data-tab=now]) :is(.pick,.car,.read,.head p){display:none}.app:not(.wide):not([data-tab=now]) .head{align-items:center;min-height:calc(60px + var(--top));padding-top:calc(8px + var(--top));padding-bottom:8px}.app:not(.wide):not([data-tab=now]) .head h1{font-size:23px}.app:not(.wide):not([data-tab=now]) .who{align-items:center}.app:not(.wide):not([data-tab=now]) .menu{margin-top:0}
 .app:not(.wide):not([data-tab=now]) .state{display:flex;gap:8px;align-items:baseline}
 /* computer: the car stays, the views scroll beside it */
 .wide{--pad:36px;--ground:#14181b;--tray:#1e2326;--rule:#30363a;background:var(--night)}.wide .page{display:grid;grid-template-columns:minmax(400px,43%) minmax(0,1fr);align-items:start}
@@ -381,7 +381,7 @@ class DriveCockpitPanel extends HTMLElement {
     if (!document.getElementById("drive-cockpit-font")) {
       const style = document.createElement("style");
       style.id = "drive-cockpit-font";
-      style.textContent = [["normal", "saira"], ["italic", "saira-italic"]].map(([s, f]) => `@font-face{font-family:"Drive Cockpit Saira";font-style:${s};font-weight:100 900;font-stretch:50% 125%;font-display:swap;src:url(${BASE}${f}.woff2) format("woff2")}`).join("");
+      style.textContent = `@font-face{font-family:"Drive Cockpit Saira";font-weight:100 900;font-stretch:50% 125%;font-display:swap;src:url(${BASE}saira.woff2) format("woff2")}`;
       document.head.append(style);
     }
     const lang = this._hass.locale?.language || this._hass.language || "en";
