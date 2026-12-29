@@ -5,8 +5,9 @@
 Eine Seite für dein Auto in der Seitenleiste von Home Assistant, aus den Daten, die
 TeslaMate bei dir schon sammelt. Vier Ansichten:
 
-- **Jetzt:** das Auto mit Akku, Reichweite, Temperaturen und Reifen, die letzte Fahrt und
-  Ladung, dazu dieser Monat neben dem vorigen.
+- **Jetzt:** das Auto mit Akku, Reichweite, Temperaturen und Reifen, dein Verbrauch im
+  Schnitt aller Fahrten und wie weit du damit noch kommst, die letzte Fahrt und Ladung,
+  dazu dieser Monat neben dem vorigen.
 - **Fahrten:** alle gefahrenen Strecken als Lichtspur, jede Fahrt mit einer eigenen,
   Monate, und wie viel mehr das Auto bei Kälte braucht.
 - **Laden:** Kosten, wie viel Strom aus der Säule kam, wie viel davon im Akku ankam und
@@ -88,6 +89,9 @@ hochgeladenes Foto hat Vorrang, diese Dateien werden nie verändert.
 
 - Der Verbrauch ist die übliche Schätzung aus verlorener Reichweite und dem
   Effizienzwert des Autos.
+- Die Reststrecke mit deinem eigenen Schnitt rechnet bis 0 %. Der Schnitt enthält alle
+  Jahreszeiten, im Winter kommst du also vermutlich weniger weit. Sie erscheint ab
+  100 aufgezeichneten Kilometern.
 - Ladungen und Fahrten, die TeslaMate nie abgeschlossen hat, zählen nicht mit.
 - Der Preis pro kWh bezieht sich auf den Strom aus der Säule. TeslaMate errechnet diese
   Menge aus den Werten des Autos, die Rechnung kann leicht davon abweichen. Fehlt der
