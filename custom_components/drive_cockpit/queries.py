@@ -157,13 +157,20 @@ def _place(row: dict[str, Any]) -> str:
     return "@fast" if row["dc"] else "@other"
 
 
+# Where money is involved, the energy from the charger counts. TeslaMate works it out from what the car reports.
+# If it is missing or smaller than what reached the battery, the energy in the battery takes its place.
+# Losses only count where both values fit together. A gap in the recording looks like a loss of a third or more.
+# A charge without recorded values counts as fast if it was faster than slow charging can be.
 _CHARGE = """
-  SELECT p.*, g.name AS geofence, a.name AS address, t.dc, t.tesla, t.peak
+  SELECT p.*, g.name AS geofence, a.name AS address, t.dc, t.tesla, t.peak,
+         greatest(p.charge_energy_used, p.charge_energy_added) AS drawn,
+         coalesce(p.charge_energy_added BETWEEN p.charge_energy_used * 0.7 AND p.charge_energy_used, false) AS metered
   FROM charging_processes p
   LEFT JOIN geofences g ON g.id = p.geofence_id
   LEFT JOIN addresses a ON a.id = p.address_id
   CROSS JOIN LATERAL (
-    SELECT coalesce(bool_or(x.fast_charger_present), false) AS dc,
+    SELECT coalesce(bool_or(x.fast_charger_present),
+                    p.charge_energy_added * 60 / nullif(p.duration_min, 0) > 30, false) AS dc,
            coalesce(bool_or(x.fast_charger_present AND x.fast_charger_brand = 'Tesla'), false) AS tesla,
            max(x.charger_power) AS peak
     FROM charges x WHERE x.charging_process_id = p.id) t
@@ -207,8 +214,7 @@ async def stats(db: Database, car: int, kind: str, tz: str) -> dict[str, Any]:
         ),
         db.fetch(
             """SELECT count(*) AS charges, sum(charge_energy_added) AS energy, sum(cost) AS cost,
-                   count(*) FILTER (WHERE cost IS NULL) AS unpriced,
-                   sum(cost) / nullif(sum(charge_energy_added) FILTER (WHERE cost IS NOT NULL), 0) AS price
+                   count(*) FILTER (WHERE cost IS NULL) AS unpriced
             FROM charging_processes WHERE car_id = $1 AND end_date IS NOT NULL AND charge_energy_added > 0""",
             car,
         ),
@@ -221,7 +227,8 @@ async def stats(db: Database, car: int, kind: str, tz: str) -> dict[str, Any]:
         db.fetch(
             f"""SELECT to_char({month_p}, 'YYYY-MM') AS month, sum(q.cost) AS cost,
                    coalesce(sum(q.charge_energy_added) FILTER (WHERE NOT q.dc), 0) AS ac,
-                   coalesce(sum(q.charge_energy_added) FILTER (WHERE q.dc), 0) AS dc
+                   coalesce(sum(q.charge_energy_added) FILTER (WHERE q.dc), 0) AS dc,
+                   coalesce(sum(q.drawn - q.charge_energy_added) FILTER (WHERE q.metered), 0) AS lost
             FROM ({_CHARGE}) q GROUP BY 1 ORDER BY 1""",
             car,
             tz,
@@ -241,7 +248,7 @@ async def stats(db: Database, car: int, kind: str, tz: str) -> dict[str, Any]:
         ),
         db.fetch(
             f"""SELECT id, start_date AS date, geofence, address, dc, tesla, peak, charge_energy_added AS energy,
-                   start_battery_level AS from, end_battery_level AS to, duration_min AS minutes, cost
+                   drawn, metered, start_battery_level AS from, end_battery_level AS to, duration_min AS minutes, cost
             FROM ({_CHARGE}) q ORDER BY start_date DESC""",
             car,
         ),
@@ -283,16 +290,24 @@ async def stats(db: Database, car: int, kind: str, tz: str) -> dict[str, Any]:
 
     places: dict[str, dict[str, Any]] = {}
     log = []
+    flow = {kind: {"drawn": 0.0, "added": 0.0} for kind in ("slow", "fast")}
     for row in _rows(charges):
         name = _place(row)
-        entry = places.setdefault(name, {"name": name, "charges": 0, "energy": 0.0, "cost": 0.0, "priced": 0.0})
+        entry = places.setdefault(
+            name,
+            {"name": name, "charges": 0, "energy": 0.0, "cost": 0.0, "priced": 0.0, "drawn": 0.0, "added": 0.0},
+        )
         entry["charges"] += 1
         entry["energy"] += row["energy"]
         if row["cost"] is not None:
             entry["cost"] += row["cost"]
-            entry["priced"] += row["energy"]
+            entry["priced"] += row["drawn"]
+        if row["metered"]:
+            for total in (entry, flow["fast" if row["dc"] else "slow"]):
+                total["drawn"] += row["drawn"]
+                total["added"] += row["energy"]
         if len(log) < ENTRIES and row["energy"] >= 1:
-            kept = ("id", "date", "energy", "from", "to", "minutes", "cost", "dc")
+            kept = ("id", "date", "energy", "drawn", "metered", "from", "to", "minutes", "cost", "dc")
             log.append({k: row[k] for k in kept} | {"name": name})
 
     months: dict[str, dict[str, Any]] = {}
@@ -310,6 +325,7 @@ async def stats(db: Database, car: int, kind: str, tz: str) -> dict[str, Any]:
         "temps": _rows(temps),
         "curve": _rows(curve),
         "places": sorted(places.values(), key=lambda p: -p["energy"]),
+        "flow": flow,
         "weeks": _rows(weeks),
         "battery": _rows(battery)[0] | _rows(idle)[0],
         "drives": [row | {"way": ways.get(row["id"], [])} for row in latest],
