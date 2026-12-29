@@ -182,6 +182,8 @@ async def stats(db: Database, car: int, kind: str, tz: str) -> dict[str, Any]:
     """Everything below the picture."""
     rng = _range(kind)
     used = f"(d.start_{rng}_range_km - d.end_{rng}_range_km) * c.efficiency"
+    # Wh per km. A drive without range values (old TeslaMate data) has no energy, so its kilometres do not count either.
+    average = f"sum({used}) * 1000 / nullif(sum(d.distance) FILTER (WHERE {used} IS NOT NULL), 0)"
     done = "FROM drives d JOIN cars c ON c.id = d.car_id WHERE d.car_id = $1 AND d.end_date IS NOT NULL"
     month_d = f"date_trunc('month', {LOCAL.format(c='d.start_date')})"
     month_p = f"date_trunc('month', {LOCAL.format(c='q.start_date')})"
@@ -208,7 +210,7 @@ async def stats(db: Database, car: int, kind: str, tz: str) -> dict[str, Any]:
                    max(d.speed_max) AS top_speed, max(d.distance) AS longest, sum(d.ascent) AS ascent,
                    min(d.outside_temp_avg) AS coldest, max(d.outside_temp_avg) AS hottest,
                    min({LOCAL.format(c="d.start_date")})::date::text AS since,
-                   sum({used}) * 1000 / nullif(sum(d.distance), 0) AS consumption {done}""",
+                   {average} AS consumption {done}""",
             car,
             tz,
         ),
@@ -220,7 +222,7 @@ async def stats(db: Database, car: int, kind: str, tz: str) -> dict[str, Any]:
         ),
         db.fetch(
             f"""SELECT to_char({month_d}, 'YYYY-MM') AS month, sum(d.distance) AS distance, count(*) AS drives,
-                   sum({used}) * 1000 / nullif(sum(d.distance), 0) AS consumption {done} GROUP BY 1 ORDER BY 1""",
+                   {average} AS consumption {done} GROUP BY 1 ORDER BY 1""",
             car,
             tz,
         ),
@@ -235,7 +237,7 @@ async def stats(db: Database, car: int, kind: str, tz: str) -> dict[str, Any]:
         ),
         db.fetch(
             f"""SELECT (floor(d.outside_temp_avg / 5) * 5)::int AS temp, sum(d.distance) AS distance,
-                   sum({used}) * 1000 / nullif(sum(d.distance), 0) AS consumption
+                   {average} AS consumption
             {done} AND d.outside_temp_avg IS NOT NULL GROUP BY 1 HAVING sum(d.distance) >= 30 ORDER BY 1""",
             car,
         ),

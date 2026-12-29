@@ -10,6 +10,7 @@ const TEXT = {
     seen: (t) => `Stand ${t}`, today: "heute", yesterday: "gestern", at: (d) => `am ${d}`,
     inside: "innen", outside: "draußen", fl: "vorn links", fr: "vorn rechts", rl: "hinten links", rr: "hinten rechts",
     range: "Reichweite", added: "geladen", tyres: "Reifendruck", low: "Akku niedrig", odo: "Kilometerstand", software: "Software",
+    avgSince: (m) => `im Schnitt seit ${m}`, reach: "kommst du damit noch",
     avgL: "im Schnitt", bestL: "Bestwert", rare: "selten", often: "oft", thisL: "diese Ladung", yoursL: "dein Schnitt am Schnelllader", tempC: (u, d) => `Wh/${u} je Außentemperatur in ${d}`,
     show: "Lichtshow", car: "Dein Auto bei Nacht", battery: (p) => `Akku ${p} Prozent`,
     long: { km: "Kilometer", mi: "Meilen" }, one: { km: "Kilometer", mi: "Meile" },
@@ -68,6 +69,7 @@ const TEXT = {
     seen: (t) => `as of ${t}`, today: "today", yesterday: "yesterday", at: (d) => `on ${d}`,
     inside: "inside", outside: "outside", fl: "front left", fr: "front right", rl: "rear left", rr: "rear right",
     range: "range", added: "added", tyres: "Tyre pressure", low: "Low battery", odo: "Odometer", software: "Software",
+    avgSince: (m) => `average since ${m}`, reach: "left at that rate",
     avgL: "average", bestL: "best", rare: "rarely", often: "often", thisL: "this charge", yoursL: "your fast-charging average", tempC: (u, d) => `Wh/${u} by outside temperature in ${d}`,
     show: "Light show", car: "Your car at night", battery: (p) => `Battery ${p} percent`,
     long: { km: "kilometres", mi: "miles" }, one: { km: "kilometre", mi: "mile" },
@@ -191,7 +193,7 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .pin.tip{--l:4cqw}.pin.tip.up{transform:translateY(var(--l))}.pin.tip.dn{transform:translateY(calc(-100% - var(--l)))}
 .pin.flip{padding:0 8px 0 0;text-align:right}.pin.flip::before{left:auto;right:0}.pin.tip.flip.up{transform:translate(-100%,var(--l))}.pin.tip.flip.dn{transform:translate(-100%,calc(-100% - var(--l)))}
 .read{position:relative;z-index:3;margin-top:calc(-1*min(10cqw,var(--cap)*.09));padding:0 var(--pad) 40px}.drawn+.read{margin-top:14px}
-@media (max-height:520px){.app:not(.wide) .pct{font-size:72px}.app:not(.wide) .bat{margin-top:14px}.app:not(.wide) .read{padding-bottom:24px}}
+@media (max-height:520px){.app:not(.wide) .pct{font-size:72px}.app:not(.wide) .bat{margin-top:14px}.app:not(.wide) .mine{margin-top:12px}.app:not(.wide) .mine b{font-size:19px}.app:not(.wide) .read{padding-bottom:24px}}
 /* phone held sideways: the car and its battery sit side by side */
 @media (max-height:520px) and (min-width:560px){
 .app:not(.wide)[data-tab=now] .cock{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;--cap:calc(100svh - 166px)}
@@ -210,6 +212,8 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .bat.low i{background:linear-gradient(90deg,rgba(255,75,56,.4),#ff7a68);box-shadow:0 0 22px 1px rgba(255,75,56,.6)}
 .charging .bat i{background:linear-gradient(90deg,#12614f,#2bd0a6 60%,#d6fff3);box-shadow:0 0 34px 3px rgba(43,208,166,.5);overflow:hidden}
 .charging .bat i::after{content:"";position:absolute;inset:0;width:34%;background:linear-gradient(90deg,transparent,#fff,transparent);animation:run 2.2s linear infinite}@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+/* what the car needs over all drives, and how far the battery gets with that */
+.mine{display:flex;justify-content:space-between;gap:16px;margin-top:18px;color:var(--dim);font-size:14px;line-height:1.3}.mine p+p{text-align:right}.mine span{display:block;text-wrap:balance}.mine b{display:block;color:var(--ink);font-size:22px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}
 /* away from "now" on a phone, the strip goes along under the name */
 .mini{display:none}.app:not(.wide):not([data-tab=now]) .mini{display:block;position:absolute;left:var(--pad);right:var(--pad);bottom:0;height:3px;border-radius:2px;background:rgba(213,230,238,.13)}.mini i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#1f5fae,#6cc2ff 60%,#f1faff);box-shadow:0 0 10px rgba(98,189,255,.6)}.mini.low i{background:#ff7a68}.charging .mini i{background:linear-gradient(90deg,#12614f,#2bd0a6 60%,#d6fff3)}
 /* the views */
@@ -313,7 +317,8 @@ const HTML = (t) => `<style>${CSS}</style><div class="app" id="app" data-tab="no
   <div class="car" id="car" role="img" aria-label="${t.car}"></div>
   <div class="read" id="read" hidden>
     <div class="big"><div class="pct"><span id="pc"></span><small>%</small></div><p class="rng"><b id="rg"></b><span id="rg2"></span><em id="warn" hidden>${t.low}</em></p></div>
-    <div class="bat" id="bat" role="img"><i id="fill"></i></div></div>
+    <div class="bat" id="bat" role="img"><i id="fill"></i></div>
+    <div class="mine" id="mine" hidden><p><b id="mineC"></b><span id="mineCL"></span></p><p id="mineR"><b></b><span>${t.reach}</span></p></div></div>
 </header>
 <div class="panes" id="panes">
 <div class="msg" id="msg" hidden><p id="msgt"></p><button id="retry">${t.retry}</button></div>
@@ -650,6 +655,7 @@ class DriveCockpitPanel extends HTMLElement {
     $("mini").hidden = v.battery == null;
     $("mini").classList.toggle("low", low);
     $("mini").firstElementChild.style.width = `${v.battery ?? 0}%`;
+    this._mine();
     if (v.battery == null) return;
     $("pc").textContent = v.battery;
     $("fill").style.width = `${v.battery}%`;
@@ -673,6 +679,20 @@ class DriveCockpitPanel extends HTMLElement {
     if (v.odometer) spec.push([t.odo, this._len(v.odometer)]);
     if (v.version) spec.push([t.software, esc(v.version)]);
     this._spec("nt", spec);
+  }
+
+  // What the car needed on average over all drives, and how far the battery gets with that.
+  // The energy left is the range the car shows times its efficiency, the same way a drive's energy is worked out.
+  _mine() {
+    const $ = (x) => this._$(x), t = this._t, v = this._live, f = this._stats?.facts;
+    const known = v?.battery != null && f?.consumption > 0 && f.distance >= 100;
+    $("mine").hidden = !known;
+    if (!known) return;
+    $("mineC").textContent = `${this._n(f.consumption / this._k)}\u00a0Wh/${this._units.length}`;
+    $("mineCL").textContent = t.avgSince(this._date(new Date(`${f.since}T12:00:00Z`), { month: "long", year: "numeric" }));
+    const efficiency = this._stats.battery?.efficiency, far = v.range != null && efficiency > 0;
+    $("mineR").hidden = !far;
+    if (far) $("mineR").firstElementChild.textContent = `≈\u00a0${this._len(v.range * efficiency * 1000 / f.consumption)}`;
   }
 
   // ---- the owner's photo
@@ -873,6 +893,7 @@ class DriveCockpitPanel extends HTMLElement {
     }
     this._now();
     this._lists();
+    this._mine();
     this._temps(s.temps);
     this._months("md");
     this._months("mc");

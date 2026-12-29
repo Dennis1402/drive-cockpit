@@ -5,8 +5,9 @@
 A page for your car in the Home Assistant sidebar, made from the data that you already
 collect with TeslaMate. Four views:
 
-- **Now:** the car with battery, range, temperatures and tyres, the last drive and
-  charge, and this month beside the one before.
+- **Now:** the car with battery, range, temperatures and tyres, your average consumption
+  over all drives and how far the battery gets you with it, the last drive and charge, and
+  this month beside the one before.
 - **Drives:** every road you have driven as a trail of light, each drive with a trail of
   its own, months, and how much more the car needs in the cold.
 - **Charging:** cost, how much energy came from the charger, how much reached the battery
@@ -82,6 +83,8 @@ comes first, and these files are never changed.
 ## Notes
 
 - Consumption is the usual estimate from lost range and the car's efficiency value.
+- The distance left at your own average goes down to 0 %. The average covers every season,
+  so in winter you will likely get less. It appears after 100 recorded kilometres.
 - A charge or drive that TeslaMate never closed is not counted.
 - The price per kWh is based on the energy from the charger. TeslaMate works it out from
   what the car reports, so your bill may differ slightly. If the value is missing, the
