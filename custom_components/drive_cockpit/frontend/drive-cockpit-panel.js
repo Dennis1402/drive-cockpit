@@ -9,7 +9,8 @@ const TEXT = {
     states: { driving: "Fährt", charging: "Lädt", updating: "Update läuft", online: "Wach", asleep: "Schläft", offline: "Offline" }, lost: "Keine Verbindung",
     seen: (t) => `Stand ${t}`, today: "heute", yesterday: "gestern", at: (d) => `am ${d}`,
     inside: "innen", outside: "draußen", fl: "vorn links", fr: "vorn rechts", rl: "hinten links", rr: "hinten rechts",
-    range: "Reichweite", added: "geladen", tyre: "Reifen", odo: "Kilometerstand", software: "Software",
+    range: "Reichweite", added: "geladen", tyres: "Reifendruck", low: "Akku niedrig", odo: "Kilometerstand", software: "Software",
+    avgL: "im Schnitt", bestL: "Bestwert", rare: "selten", often: "oft", thisL: "diese Ladung", yoursL: "dein Schnitt am Schnelllader", tempC: (u, d) => `Wh/${u} je Außentemperatur in ${d}`,
     show: "Lichtshow", car: "Dein Auto bei Nacht", battery: (p) => `Akku ${p} Prozent`,
     long: { km: "Kilometer", mi: "Meilen" }, one: { km: "Kilometer", mi: "Meile" },
     tabs: { now: "Jetzt", drive: "Fahrten", charge: "Laden", batt: "Akku" }, views: "Ansichten", why: "Was heißt das?",
@@ -41,9 +42,8 @@ const TEXT = {
     battT: "Reichweite Woche für Woche", battW: (a, b) => `Hochgerechnet auf voll geladen, aus deinen Ladungen. Die Achse zeigt nur ${a} bis ${b}, sonst wäre die Veränderung kaum zu sehen.`,
     usable: "Nutzbar, geschätzt", idle: "Verlust pro Tag im Stand", cycles: "Volle Ladungen bisher", noBatt: "Dafür braucht es Ladedaten aus mindestens drei Wochen.", noDrives: "Hier erscheinen deine Fahrten, sobald TeslaMate die erste aufgezeichnet hat.", noCharges: "Hier erscheinen deine Ladungen, sobald TeslaMate die erste aufgezeichnet hat.",
     openDrive: "Strecke zeigen", map: "Karte", line: "Linie", close: "Schließen", noRoute: "Zu dieser Fahrt gibt es keine Punkte.", topSpeed: "Spitze",
-    routeP: "Violett ist langsam, gelb ist schnell.",
     openCharge: "Ladekurve zeigen", bySoc: "Nach Akkustand", byTime: "Nach Zeit", noCurve: "Zu dieser Ladung gibt es keine Messwerte.", fastOne: "Schnelllader", otherOne: "Anderer Ort",
-    curveSoc: "Ladeleistung in kW nach Akkustand.", curveTime: "Ladeleistung in kW im Verlauf der Ladung.", curveMean: " Gelb ist diese Ladung, hell dein Durchschnitt am Schnelllader.",
+    curveSoc: "Ladeleistung in kW nach Akkustand.", curveTime: "Ladeleistung in kW im Verlauf der Ladung.",
     peak: "höchste Leistung", mean: "im Schnitt", gained: "Reichweite dazu", outsideT: "draußen",
     photo: "Foto", photoT: "Foto von deinem Auto",
     photoP: "Am besten ist das ganze Auto im Bild, von der Seite oder schräg. Das Foto bleibt in deinem Home Assistant. Aufnahmeort und Datum werden entfernt.",
@@ -67,7 +67,8 @@ const TEXT = {
     states: { driving: "Driving", charging: "Charging", updating: "Updating", online: "Awake", asleep: "Asleep", offline: "Offline" }, lost: "No connection",
     seen: (t) => `as of ${t}`, today: "today", yesterday: "yesterday", at: (d) => `on ${d}`,
     inside: "inside", outside: "outside", fl: "front left", fr: "front right", rl: "rear left", rr: "rear right",
-    range: "range", added: "added", tyre: "Tyre", odo: "Odometer", software: "Software",
+    range: "range", added: "added", tyres: "Tyre pressure", low: "Low battery", odo: "Odometer", software: "Software",
+    avgL: "average", bestL: "best", rare: "rarely", often: "often", thisL: "this charge", yoursL: "your fast-charging average", tempC: (u, d) => `Wh/${u} by outside temperature in ${d}`,
     show: "Light show", car: "Your car at night", battery: (p) => `Battery ${p} percent`,
     long: { km: "kilometres", mi: "miles" }, one: { km: "kilometre", mi: "mile" },
     tabs: { now: "Now", drive: "Drives", charge: "Charging", batt: "Battery" }, views: "Views", why: "What does this mean?",
@@ -99,9 +100,8 @@ const TEXT = {
     battT: "Range week by week", battW: (a, b) => `Projected to a full charge, from your charges. The axis only shows ${a} to ${b}, or the change would be hard to see.`,
     usable: "Usable, estimated", idle: "Lost per day parked", cycles: "Full charges so far", noBatt: "This needs charging data from at least three weeks.", noDrives: "Your drives appear here as soon as TeslaMate has recorded the first one.", noCharges: "Your charges appear here as soon as TeslaMate has recorded the first one.",
     openDrive: "Show route", map: "Map", line: "Line", close: "Close", noRoute: "This drive has no recorded points.", topSpeed: "top speed",
-    routeP: "Violet is slow, yellow is fast.",
     openCharge: "Show charging curve", bySoc: "By battery level", byTime: "By time", noCurve: "This charge has no recorded values.", fastOne: "Fast charger", otherOne: "Other place",
-    curveSoc: "Charging power in kW by battery level.", curveTime: "Charging power in kW over the course of the charge.", curveMean: " Yellow is this charge, light is your fast-charging average.",
+    curveSoc: "Charging power in kW by battery level.", curveTime: "Charging power in kW over the course of the charge.",
     peak: "peak power", mean: "on average", gained: "range added", outsideT: "outside",
     photo: "Photo", photoT: "Photo of your car",
     photoP: "It works best with the whole car in view, from the side or at an angle. The photo stays in your Home Assistant. Its location and date are removed.",
@@ -167,7 +167,7 @@ button{font:500 16px/1 "Drive Cockpit Saira",system-ui,sans-serif;color:var(--in
 button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-visible{outline:3px solid var(--beam);outline-offset:2px}
 .main{background:var(--ink);color:var(--night);font-weight:600}.main:disabled{opacity:.6;cursor:default}.main:hover{background:#fff}
 .x{width:44px;padding:0;flex:none}.x svg{width:24px;height:24px;display:block;margin:auto}
-.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:24px;background:color-mix(in srgb,#fff 8%,transparent);width:fit-content;max-width:100%}.seg button{background:none;min-height:40px;border-radius:20px;color:var(--dim)}.seg button:hover{color:var(--ink)}.seg button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--ink);color:var(--night)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:24px;background:color-mix(in srgb,#fff 8%,transparent);width:fit-content;max-width:100%}.seg button{background:none;min-height:44px;border-radius:22px;color:var(--dim)}.seg button:hover{color:var(--ink)}.seg button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--ink);color:var(--night)}
 .dim,.note{color:var(--dim)}.note{font-size:15px}.ctl{display:flex;flex-wrap:wrap;gap:10px}
 /* the car */
 .cock{container-type:inline-size;position:relative;overflow:clip}
@@ -175,17 +175,32 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .who{display:flex;gap:10px;align-items:flex-start}.menu{padding:0;width:44px;flex:none;background:none;margin:-3px 0 0 -10px}.menu svg{width:24px;height:24px;margin:auto;display:block}
 .head h1{font-size:36px;line-height:1.05;font-weight:600;letter-spacing:-.01em}.head p{color:var(--dim);margin-top:2px}
 .state{text-align:right}.state strong{display:block;font-weight:600;font-size:18px;line-height:1.2}.state span{color:var(--dim)}
+/* what the car does, as a small lamp beside the word */
+.state strong[data-state]:not([data-state=""])::before{content:"";display:inline-block;width:9px;height:9px;margin:0 8px 1px 0;border-radius:50%;background:var(--dot,var(--dim));box-shadow:0 0 10px 1px var(--dot,transparent)}
+.state [data-state=charging]{--dot:var(--port)}.state [data-state=driving]{--dot:var(--lamp)}.state [data-state=online]{--dot:var(--beam)}.state [data-state=updating]{--dot:var(--turn)}.state [data-state=offline],.state [data-state=lost]{--dot:var(--tail)}.state [data-state=charging]::before{animation:pulse 2.6s ease-in-out infinite}
 .pick{position:relative;z-index:3;margin:12px var(--pad) 0}
-.car{position:relative;width:122cqw;margin:-34px 0 0 -9cqw;aspect-ratio:var(--ratio);cursor:pointer}.car.drawn{width:112cqw;margin:10px 0 0 -6cqw}.car.own{width:100cqw;margin:0}
+/* The picture fills the width, but never takes more than its share of a low screen. */
+.cock{--cap:48svh}.wide .cock{--cap:calc(100svh - 330px)}@media (max-height:520px){.app:not(.wide) .cock{--cap:40svh}}
+.car{--w:min(122cqw,calc(var(--cap)*var(--ratio)));position:relative;width:var(--w);margin:-34px 0 0 calc((100cqw - var(--w))*.41);aspect-ratio:var(--ratio);cursor:pointer}.car.drawn{--w:min(112cqw,calc(var(--cap)*var(--ratio)));margin:10px 0 0 calc((100cqw - var(--w))*.5)}.car.own{--w:min(100cqw,calc(var(--cap)*var(--ratio)));margin:0 auto}.car:empty{display:none}
 .car img,.car svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .car.fade .pic{-webkit-mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000),linear-gradient(#0000,#000 14% 78%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000),linear-gradient(#0000,#000 14% 78%,#0000);mask-composite:intersect}
 .pic{position:absolute;inset:0}.lamp{position:absolute;inset:0;opacity:0;transition:opacity 70ms linear}.lamp.lit{mix-blend-mode:screen}
 .charging .tail{animation:pulse 2.6s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
-.pin{position:absolute;font-size:13px;line-height:1.25;color:var(--dim);white-space:nowrap;padding-left:8px}.pin b{display:block;color:var(--ink);font-size:17px}
+.pin{position:absolute;font-size:13px;line-height:1.25;color:#cbd2d7;white-space:nowrap;padding-left:8px;text-shadow:0 0 6px rgba(0,0,0,.9),0 1px 2px rgba(0,0,0,.85)}.pin b{display:block;color:var(--ink);font-size:17px}
 .pin::before{content:"";position:absolute;left:0;width:1px;height:calc(100% + var(--l,4cqw));background:rgba(238,243,239,.55)}.up::before{bottom:0}.dn::before{top:0}
 .pin.tip{--l:4cqw}.pin.tip.up{transform:translateY(var(--l))}.pin.tip.dn{transform:translateY(calc(-100% - var(--l)))}
 .pin.flip{padding:0 8px 0 0;text-align:right}.pin.flip::before{left:auto;right:0}.pin.tip.flip.up{transform:translate(-100%,var(--l))}.pin.tip.flip.dn{transform:translate(-100%,calc(-100% - var(--l)))}
-.read{position:relative;z-index:3;margin-top:-10cqw;padding:0 var(--pad) 40px}.drawn+.read{margin-top:14px}
+.read{position:relative;z-index:3;margin-top:calc(-1*min(10cqw,var(--cap)*.09));padding:0 var(--pad) 40px}.drawn+.read{margin-top:14px}
+@media (max-height:520px){.app:not(.wide) .pct{font-size:72px}.app:not(.wide) .bat{margin-top:14px}.app:not(.wide) .read{padding-bottom:24px}}
+/* phone held sideways: the car and its battery sit side by side */
+@media (max-height:520px) and (min-width:560px){
+.app:not(.wide)[data-tab=now] .cock{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;--cap:calc(100svh - 166px)}
+.app:not(.wide)[data-tab=now] .head{grid-area:1/1/2/3;padding-top:calc(10px + var(--top))}
+.app:not(.wide)[data-tab=now] .car{grid-area:2/1/4/2;align-self:start;width:min(100% - var(--pad),var(--cap)*var(--ratio));margin:0 auto}
+.app:not(.wide)[data-tab=now] .pick{grid-area:2/2/3/3;justify-self:start;margin:8px var(--pad) 0 8px}
+.app:not(.wide)[data-tab=now] .read{grid-area:3/2/4/3;align-self:center;margin-top:0;padding:0 var(--pad) 0 8px}
+}
+.rng em{display:block;font-style:normal;font-weight:600;color:var(--tail)}.read.low .pct{color:var(--tail)}.read.low .pct small{color:inherit}
 .big{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .pct,.huge{font-weight:500;font-stretch:82%;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.pct{font-size:108px;line-height:.78}.pct small{font-size:.4em;font-weight:400;margin-left:.08em;letter-spacing:0;color:var(--dim)}
 .rng{text-align:right;color:var(--dim);line-height:1.3}.rng b{display:block;font-size:28px;line-height:1.1;color:var(--ink)}.bare .big,.bare .bat{display:none}
@@ -195,22 +210,36 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .bat.low i{background:linear-gradient(90deg,rgba(255,75,56,.4),#ff7a68);box-shadow:0 0 22px 1px rgba(255,75,56,.6)}
 .charging .bat i{background:linear-gradient(90deg,#12614f,#2bd0a6 60%,#d6fff3);box-shadow:0 0 34px 3px rgba(43,208,166,.5);overflow:hidden}
 .charging .bat i::after{content:"";position:absolute;inset:0;width:34%;background:linear-gradient(90deg,transparent,#fff,transparent);animation:run 2.2s linear infinite}@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+/* away from "now" on a phone, the strip goes along under the name */
+.mini{display:none}.app:not(.wide):not([data-tab=now]) .mini{display:block;position:absolute;left:var(--pad);right:var(--pad);bottom:0;height:3px;border-radius:2px;background:rgba(213,230,238,.13)}.mini i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#1f5fae,#6cc2ff 60%,#f1faff);box-shadow:0 0 10px rgba(98,189,255,.6)}.mini.low i{background:#ff7a68}.charging .mini i{background:linear-gradient(90deg,#12614f,#2bd0a6 60%,#d6fff3)}
 /* the views */
 .panes{container-type:inline-size;position:relative;padding:0 var(--pad) 30px}.pane{display:grid;grid-template-columns:minmax(0,1fr);gap:42px;padding-top:28px}#p-now{padding-top:0}.wide #p-now{padding-top:28px}.pane:focus{outline:0}
+.pane:not([hidden]){animation:show .24s ease-out}@keyframes show{from{opacity:0;transform:translateY(6px)}}
+/* on a tablet held upright, the text keeps a readable width */
+.app:not(.wide) :is(.head,.read){width:100%;max-width:calc(640px + var(--pad)*2);margin-inline:auto}.app:not(.wide) .panes>*{max-width:640px;margin-inline:auto}
 .block>.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}.block>.top+*{margin-top:8px}.block>.note{margin-bottom:12px}
 .why{width:44px;padding:0;flex:none;background:none;color:var(--dim);margin-right:-8px}.why span{display:block;width:26px;height:26px;margin:auto;border-radius:50%;font-size:14px;line-height:26px;background:color-mix(in srgb,#fff 11%,transparent)}.why:hover{background:none}.why:hover span{color:var(--ink)}.why[aria-expanded=true] span{background:var(--ink);color:var(--night)}
 .huge{font-size:clamp(60px,18.500cqw,96px);line-height:.92;color:var(--tone)}.huge+p{margin-top:12px;font-size:17px}
 .trail{width:calc(100% + var(--pad)*2);margin-left:calc(var(--pad)*-1);height:auto;display:block}
-.list,.spec,.op,.sums,.last li{background:var(--tray);border-radius:24px}.list,.last{list-style:none;margin:0;padding:0}.list,.spec,.op{padding:4px 18px}.list li+li,.spec div+div,.op div+div{border-top:1px solid var(--rule)}
+/* Only what you can tap sits in a box. Everything else is set apart by a line. */
+.list,.last li{background:var(--tray);border-radius:24px}.list,.last{list-style:none;margin:0;padding:0}.list{padding:4px 18px}.list li+li,.spec div,.op>div{border-top:1px solid var(--rule)}
+.list li:has(.row:active),.last li:has(.row:active){background:color-mix(in srgb,#fff 8%,var(--tray))}@media (hover:hover){.last li:hover{background:color-mix(in srgb,#fff 4%,var(--tray))}}
 .last{display:grid;gap:12px}.last .row{padding:14px 18px;border-radius:24px}
 .row{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:0 14px;align-items:center;width:100%;min-height:80px;padding:12px 0;background:none;border-radius:12px;text-align:left;font-weight:400;line-height:1.35}
 .row:hover{background:none}.row:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .row svg{width:60px;height:60px;display:block;overflow:visible}.row b{font-size:21px;line-height:1.25}.row small{display:block;font-size:14px;color:var(--dim)}.row>span{overflow-wrap:anywhere}.row>em{font-style:normal;font-size:17px;text-align:right;white-space:nowrap}
-.row.c{grid-template-columns:minmax(0,1fr) auto;align-items:start}.row.c>em{font-weight:500;line-height:1.55}.row.c>em small{font-weight:400}.row.c svg{grid-column:1/-1;width:100%;height:32px;margin:12px 0 4px}.row.c svg.flat{height:14px}
+.row.c{grid-template-columns:minmax(0,1fr) auto;align-items:start}.row.c>em{font-weight:500;line-height:1.55}.row.c>em small{font-weight:400}.row.c svg{grid-column:1/-1;width:100%;height:32px;margin:12px 0 4px}
+/* a charge with no curve worth drawing: its part of the battery, as a strip */
+.row.c .span{grid-column:1/-1;position:relative;height:8px;margin:14px 0 8px;border-radius:4px;background:rgba(213,230,238,.13)}.span i{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#14614f,#2bd0a6 60%,#a9f5de);box-shadow:0 0 14px rgba(43,208,166,.4)}.span.dc i{background:linear-gradient(90deg,#7a5312,#ffc24a 60%,#ffe9b8);box-shadow:0 0 14px rgba(255,194,74,.35)}
 .more{width:100%;margin-top:10px}
 /* this month beside the one before */
-.sums{display:grid;grid-template-columns:1fr 1fr;overflow:hidden}.sums div{padding:16px 18px;box-shadow:1px 1px 0 var(--rule)}.sums dt{color:var(--dim);font-size:15px}.sums dd{font-size:28px;line-height:1.15;font-weight:500;font-stretch:88%;letter-spacing:-.015em;white-space:nowrap}.sums small{display:block;font-size:14px;font-weight:400;font-stretch:100%;letter-spacing:0;color:var(--dim);margin-top:5px;white-space:normal}.sums .c0{color:var(--tail)}.sums .c1{color:var(--port)}.sums .c2{color:var(--turn)}.sums .c3{color:var(--lamp)}
+.sums{display:grid;grid-template-columns:1fr 1fr}.sums div{padding:14px 0 16px;border-top:1px solid var(--rule)}.sums div:nth-child(even){padding-left:18px;border-left:1px solid var(--rule)}.sums dt{color:var(--dim);font-size:15px}.sums dd{font-size:28px;line-height:1.15;font-weight:500;font-stretch:88%;letter-spacing:-.015em;white-space:nowrap}.sums small{display:block;font-size:14px;font-weight:400;font-stretch:100%;letter-spacing:0;color:var(--dim);margin-top:5px;white-space:nowrap}.sums .c0{color:var(--tail)}.sums .c1{color:var(--port)}.sums .c2{color:var(--turn)}.sums .c3{color:var(--lamp)}
 .spec div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;align-items:baseline}.spec dt{color:var(--dim)}.spec dd{font-weight:600;text-align:right}.spec small{display:block;font-weight:400;color:var(--dim);font-size:14px}.spec:empty{display:none}
+/* the four tyres, as seen from above */
+.tyres{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr);grid-template-areas:"fl car fr" "rl car rr";gap:26px 18px;align-items:center}.tyres p{color:var(--dim);font-size:14px;line-height:1.35}.tyres b{display:block;color:var(--ink);font-size:26px;line-height:1.15;font-weight:500;font-stretch:88%;letter-spacing:-.01em}
+.tyres [data-w$=l]{text-align:right}.tyres [data-w=fl]{grid-area:fl}.tyres [data-w=fr]{grid-area:fr}.tyres [data-w=rl]{grid-area:rl}.tyres [data-w=rr]{grid-area:rr}.tyres svg{grid-area:car;width:92px;height:150px}
+/* what a colour or a line stands for, where it is used */
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0;font-size:13px;color:var(--dim)}.legend span{display:inline-flex;align-items:center;gap:7px}.legend i{width:14px;height:3px;border-radius:2px;background:var(--c)}.legend .ramp{width:96px;height:6px;border-radius:3px}#cvL{justify-content:center;margin:2px 0 6px}.cap{color:var(--dim);font-size:14px}
 .keys{flex:none;flex-wrap:nowrap}.keys button{padding:0 15px;font-size:15px}
 .foot{font-size:14px;color:var(--dim);margin-top:44px}.msg{padding-top:34px;max-width:60ch}.msg button{margin-top:16px}
 /* from the charger to the battery: as wide as the energy is much */
@@ -231,17 +260,20 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .wide{--pad:36px;--ground:#14181b;--tray:#1e2326;--rule:#30363a;background:var(--night)}.wide .page{display:grid;grid-template-columns:minmax(400px,43%) minmax(0,1fr);align-items:start}
 .wide .cock{position:sticky;top:0;height:100vh;display:flex;flex-direction:column}.wide .head{padding-top:30px}.wide .head h1{font-size:44px}.wide .car{flex:none;margin-top:auto}.wide .car.drawn{margin-top:auto}.wide .read{margin-bottom:auto;padding-bottom:30px}.wide .cock{overflow:hidden auto;scrollbar-width:none}.wide .ctl.car-ctl{margin-top:28px}
 .wide .panes{isolation:isolate;overflow:clip;border-radius:36px 0 0 36px;background:var(--ground);transition:background .3s;min-height:100vh;padding:0 clamp(28px,5cqw,64px) 60px}.wide .panes>*{max-width:760px;margin-inline:auto}.wide .trail{width:100%;margin-left:0}
-.wide .tabs{top:18px;bottom:auto;width:fit-content;margin:18px auto 14px;grid-template-columns:repeat(4,132px)}.wide .tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0;font-size:16px}.wide .tabs svg{width:21px;height:21px}
-@container (max-width:350px){.sums dd,.flow b{font-size:24px}.sums div{padding:14px}.keys button{padding:0 12px}}
-@container (min-width:640px){.last{grid-template-columns:1fr 1fr}.sums{grid-template-columns:repeat(4,1fr)}.sums dd{font-size:26px}}
+.wide .tabs{top:18px;bottom:auto;width:min(538px,100%);margin:18px auto 14px;grid-template-columns:repeat(4,minmax(0,1fr))}.wide .tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0;font-size:16px}.wide .tabs svg{width:21px;height:21px}
+@container (max-width:500px){.wide .tabs button{display:grid;gap:3px;min-height:52px;font-size:13px}}
+@container (max-width:350px){.sums dd,.flow b{font-size:24px}.sums div:nth-child(even){padding-left:14px}.keys button{padding:0 12px}}
+@container (min-width:640px){.last{grid-template-columns:1fr 1fr}.sums{grid-template-columns:repeat(4,1fr)}.sums div+div{padding-left:18px;border-left:1px solid var(--rule)}.sums dd{font-size:26px}}
 .fig{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:16px 18px}.fig p{color:var(--dim);line-height:1.35}.fig b{display:block;font-size:26px;line-height:1.1;font-weight:500;font-stretch:88%;letter-spacing:-.01em;color:var(--ink)}
 /* columns: tap one to read it */
 .read1{color:var(--dim)}.read1 b{font-size:34px;line-height:1.1;font-weight:500;font-stretch:88%;letter-spacing:-.02em;color:var(--ink);margin-right:10px}
-.cols{display:flex;align-items:flex-end;gap:clamp(4px,1cqw,12px);height:226px}
+.cols{position:relative;display:flex;align-items:flex-end;gap:clamp(4px,1cqw,12px);height:226px}
 .cols>*{flex:1;max-width:130px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:14px;line-height:1.2}.cols .weak i{opacity:.4}
-.cols button{background:none;padding:0;border-radius:8px;font-weight:400;min-height:0}.cols button i{opacity:.46}.cols button:hover i{opacity:.7}.cols button[aria-pressed=true] i{opacity:1}.cols button[aria-pressed=true] span{color:var(--ink);font-weight:600}
-.block>.cols{margin-top:16px}.cols+.note{margin-top:14px}.cols i{display:block;border-radius:7px 7px 3px 3px;margin-top:6px;transition:height .45s cubic-bezier(.3,.8,.3,1),opacity .2s}.cols i+i{margin-top:2px;border-radius:3px}.cols span{color:var(--dim);margin-top:9px;font-size:13px}.cols em{font-weight:600;font-style:normal;font-stretch:85%}
-.cols.many{gap:4px}.cols.many>*{font-size:12px}.cols.many span{font-size:11px}
+.cols button{background:none;padding:0;border-radius:8px;font-weight:400;min-height:0}.cols button i{background:color-mix(in srgb,var(--c) 46%,var(--ground))}.cols button:hover i{background:color-mix(in srgb,var(--c) 70%,var(--ground))}.cols button[aria-pressed=true] i{background:var(--c)}.cols button[aria-pressed=true] span{color:var(--ink);font-weight:600}
+/* the usual month, as a line across the columns */
+.cols>.avg{position:absolute;left:0;right:0;max-width:none;height:0;display:block;border-top:1px dashed rgba(243,245,246,.5);pointer-events:none}.usual{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px}.usual i{width:18px;border-top:1px dashed rgba(243,245,246,.6)}
+.block>.cols{margin-top:16px}.cols+.note{margin-top:14px}.cols i{display:block;border-radius:7px 7px 3px 3px;margin-top:6px;transition:height .45s cubic-bezier(.3,.8,.3,1),background-color .2s}.cols i+i{margin-top:2px;border-radius:3px}.cols span{color:var(--dim);margin-top:9px;font-size:13px;height:16px;line-height:16px}.cols em{font-weight:600;font-style:normal;font-stretch:85%}
+.cols.many{gap:4px}.cols.many>*{font-size:12px}.cols.many span{font-size:12px}
 .op div{padding:14px 0 13px}.op p{display:flex;justify-content:space-between;gap:12px}.op p b:first-child{overflow-wrap:anywhere}.op p b+b{white-space:nowrap}.op small{display:block;color:var(--dim);font-size:14px}.op p small+small{text-align:right;white-space:nowrap}
 .op i{display:block;height:8px;border-radius:4px;margin:9px 0 8px;background:linear-gradient(90deg,color-mix(in srgb,currentColor 45%,var(--tray)),currentColor)}
 .plot{display:block;width:100%;font-size:13px;touch-action:pan-y}.plot text{fill:var(--dim)}.plot .hot{fill:var(--ink);font-weight:600;font-size:15px}
@@ -264,35 +296,43 @@ const ICONS = {
   batt: '<rect x="3" y="7.500" width="16" height="9.500" rx="2"/><path d="M21.500 10.800v3M6.500 10.800v3M10 10.800v3"/>',
 };
 const CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6.500 6.500 11 11m0-11-11 11"/></svg>';
+// The car from above, nose up, with its own front and rear lights.
+const ABOVE = `<svg viewBox="0 0 92 150" aria-hidden="true"><g fill="var(--rule)">${[[3, 26], [75, 26], [3, 100], [75, 100]].map(([x, y]) => `<rect x="${x}" y="${y}" width="14" height="28" rx="6"/>`).join("")}</g>
+  <path d="M46 4C28 4 15 14 13 34L11 122C11 137 26 146 46 146S81 137 81 122L79 34C77 14 64 4 46 4Z" fill="var(--tray)" stroke="var(--beam)" stroke-opacity=".3" stroke-width="1.500"/>
+  <path d="M22 50C30 43 62 43 70 50L65 66H27Z" fill="var(--beam)" fill-opacity=".14"/><path d="M27 108H65L67 119C57 126 35 126 25 119Z" fill="var(--beam)" fill-opacity=".1"/><path d="M27 70H65V104H27Z" fill="var(--beam)" fill-opacity=".05"/>
+  <path d="M24 14Q30 10 36 9M68 14Q62 10 56 9" stroke="var(--beam)" stroke-width="2.500" stroke-linecap="round" fill="none"/><path d="M22 141H34M58 141H70" stroke="var(--red)" stroke-width="2.500" stroke-linecap="round"/></svg>`;
+const WHEELS = ["fl", "fr", "rl", "rr"];
+const ramp = (colors) => `<i class="ramp" style="background:linear-gradient(90deg,${colors.join(",")})"></i>`;
 const block = (id, title, body, why = "", keys = "") => `<section class="block" id="${id}"><div class="top"><h2 id="${id}T">${title}</h2>${keys ? `<div class="seg keys" id="${keys}"></div>` : ""}${why ? `<button class="why" aria-expanded="false" aria-controls="${id}W" aria-label="${why}"><span aria-hidden="true">?</span></button>` : ""}</div>${why ? `<p class="note" id="${id}W" hidden></p>` : ""}${body}</section>`;
 
 const HTML = (t) => `<style>${CSS}</style><div class="app" id="app" data-tab="now"><div class="page">
 <header class="cock" id="hero">
   <div class="head"><div class="who"><button class="menu" id="menu" aria-label="${t.menu}" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div><h1 id="name">&nbsp;</h1><p id="model"></p></div></div>
-    <div class="state" aria-live="polite"><strong id="st"></strong><span id="st2"></span></div></div>
+    <div class="state" aria-live="polite"><strong id="st"></strong><span id="st2"></span></div><div class="mini" id="mini" aria-hidden="true" hidden><i></i></div></div>
   <div class="pick seg" id="cars" hidden></div>
   <div class="car" id="car" role="img" aria-label="${t.car}"></div>
   <div class="read" id="read" hidden>
-    <div class="big"><div class="pct"><span id="pc"></span><small>%</small></div><p class="rng"><b id="rg"></b><span id="rg2"></span></p></div>
+    <div class="big"><div class="pct"><span id="pc"></span><small>%</small></div><p class="rng"><b id="rg"></b><span id="rg2"></span><em id="warn" hidden>${t.low}</em></p></div>
     <div class="bat" id="bat" role="img"><i id="fill"></i></div></div>
 </header>
 <div class="panes" id="panes">
 <div class="msg" id="msg" hidden><p id="msgt"></p><button id="retry">${t.retry}</button></div>
 <main id="main" hidden>
 <div class="pane" id="p-now" role="tabpanel" aria-labelledby="t-now" tabindex="-1"><p class="note" id="noN" hidden>${t.noData}</p><ul class="last" id="last"></ul><section class="block" id="sNow"><div class="top"><h2 id="sNowT"></h2></div><dl class="sums" id="sums"></dl></section>
+  <section class="block" id="sTyres" hidden><div class="top"><h2>${t.tyres}</h2></div><div class="tyres" id="tyres">${WHEELS.map((w) => `<p data-w="${w}"><b></b>${t[w]}</p>`).join("")}${ABOVE}</div></section>
   <div class="ctl car-ctl" id="ctl"><button id="show">${t.show}</button><button id="photo" hidden>${t.photo}</button></div><dl class="spec" id="nt"></dl></div>
 <div class="pane" id="p-drive" role="tabpanel" aria-labelledby="t-drive" tabindex="-1" hidden><p class="note" id="noD" hidden>${t.noDrives}</p>
-  <section class="block" id="sMap"><p class="huge" id="km"></p><p class="dim" id="kmP"></p><canvas class="trail" id="cv" role="img" aria-label="${t.trackA}" hidden></canvas><dl class="spec" id="facts"></dl></section>
+  <section class="block" id="sMap"><p class="huge" id="km"></p><p class="dim" id="kmP"></p><canvas class="trail" id="cv" role="img" aria-label="${t.trackA}" hidden></canvas><p class="legend" id="cvL" hidden><span>${t.rare}</span>${ramp(HEAT.map((c) => `rgb(${c})`))}<span>${t.often}</span></p><dl class="spec" id="facts"></dl></section>
   ${block("lD", t.drivesT, '<ul class="list" id="dl"></ul><button class="more" id="dlM"></button>')}
   ${block("mD", t.monthsT, '<p class="read1" id="mdR" aria-live="polite"></p><div class="cols" id="mdC"></div>', "", "mdK")}
-  ${block("sTemp", "", '<div class="cols" id="tc"></div>', t.why)}</div>
+  ${block("sTemp", "", '<p class="cap" id="tcap"></p><div class="cols" id="tc"></div>', t.why)}</div>
 <div class="pane" id="p-charge" role="tabpanel" aria-labelledby="t-charge" tabindex="-1" hidden><p class="note" id="noC" hidden>${t.noCharges}</p>
   <section class="block" id="sCharge"><p class="huge" id="eur"></p><p class="dim" id="eurP"></p></section>
   ${block("sFlow", t.flowT, '<div id="flow"></div><dl class="spec" id="flowF"></dl>', t.why)}
   ${block("lC", t.chargesT, '<ul class="list" id="cl"></ul><button class="more" id="clM"></button>')}
   ${block("sPrice", t.priceT, '<div class="op" id="op"></div>', t.why)}
   ${block("mC", t.monthsT, '<p class="read1" id="mcR" aria-live="polite"></p><div class="cols" id="mcC"></div><p class="note" id="mcN"></p>', "", "mcK")}
-  ${block("curve", "", '<svg class="plot" id="cu" height="260" role="img"></svg>', t.why)}</div>
+  ${block("curve", "", `<p class="legend" id="cuL"><span><i style="--c:var(--turn)"></i>${t.avgL}</span><span><i style="--c:var(--beam)"></i>${t.bestL}</span></p><svg class="plot" id="cu" height="260" role="img"></svg>`, t.why)}</div>
 <div class="pane" id="p-batt" role="tabpanel" aria-labelledby="t-batt" tabindex="-1" hidden><p class="note" id="noB" hidden>${t.noBatt}</p>
   <section class="block" id="sBatt"><p class="huge" id="full"></p><p class="dim" id="fullP"></p></section>
   ${block("sRange", t.battT, '<svg class="plot" id="ra" height="240" role="img"></svg>', t.why)}
@@ -300,18 +340,17 @@ const HTML = (t) => `<style>${CSS}</style><div class="app" id="app" data-tab="no
 </main>
 <p class="foot">${t.foot}</p></div></div>
 <nav class="tabs" id="tabs" role="tablist" aria-label="${t.views}">${Object.keys(t.tabs).map((k) => `<button role="tab" id="t-${k}" data-tab="${k}" aria-controls="p-${k}" aria-selected="${k === "now"}" tabindex="${k === "now" ? 0 : -1}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${t.tabs[k]}</button>`).join("")}</nav></div>
-<dialog id="dlg" aria-labelledby="dt"><div class="dlg"><header><div><h3 id="dt"></h3><p class="note" id="ds" style="margin:2px 0 0"></p></div><button class="x" id="dc" aria-label="${t.close}">${CROSS}</button></header><div class="seg" id="view" hidden></div><div class="way" id="way"></div><p class="note" id="dn"></p><div id="fl" hidden></div><div class="fig" id="df" hidden></div></div></dialog>
+<dialog id="dlg" aria-labelledby="dt"><div class="dlg"><header><div><h3 id="dt"></h3><p class="note" id="ds" style="margin:2px 0 0"></p></div><button class="x" id="dc" aria-label="${t.close}">${CROSS}</button></header><div class="seg" id="view" hidden></div><div class="way" id="way"></div><p class="legend" id="spl" hidden></p><p class="note" id="dn"></p><div id="fl" hidden></div><div class="fig" id="df" hidden></div></div></dialog>
 <dialog id="ed" aria-labelledby="et"><div class="dlg edit"><header><h3 id="et">${t.photoT}</h3><button class="x" id="ec" aria-label="${t.close}">${CROSS}</button></header><div id="eb" style="display:contents"></div><p class="note" id="ex" role="alert" hidden></p></div>
 <input type="file" id="ef" accept="image/*" hidden></dialog>`;
 
-const TEMP_COLORS = [[-10, 92, 160, 255], [0, 98, 200, 240], [10, 72, 205, 165], [17, 158, 212, 92], [25, 255, 190, 64], [35, 255, 92, 72]];
+// From cold blue through a plain grey at a comfortable 17 °C to warm orange.
+const TEMP_COLORS = [[-10, 79, 143, 247], [2, 116, 172, 235], [17, 176, 188, 194], [27, 255, 184, 90], [35, 255, 108, 80]];
 const tempColor = (v) => {
-  if (v <= -10) return "rgb(92,160,255)";
-  for (let i = 1; i < TEMP_COLORS.length; i++) {
-    const [a, b] = [TEMP_COLORS[i - 1], TEMP_COLORS[i]];
-    if (v <= b[0]) { const f = (v - a[0]) / (b[0] - a[0]); return `rgb(${[1, 2, 3].map((k) => Math.round(a[k] + (b[k] - a[k]) * f)).join(",")})`; }
-  }
-  return "rgb(255,92,72)";
+  const at = Math.min(35, Math.max(-10, v));
+  const i = TEMP_COLORS.findIndex((c, k) => k > 0 && at <= c[0]), [a, b] = [TEMP_COLORS[i - 1], TEMP_COLORS[i]];
+  const f = (at - a[0]) / (b[0] - a[0]);
+  return `rgb(${[1, 2, 3].map((k) => Math.round(a[k] + (b[k] - a[k]) * f)).join(",")})`;
 };
 // The frame that a photo is cropped to, and how a light looks: colour stops from the middle outwards.
 const FRAME = 1610 / 1320;
@@ -438,7 +477,7 @@ class DriveCockpitPanel extends HTMLElement {
   _temp(c, d = 0) { return `${this._n(this._deg(c), d)}\u00a0°${this._units.temperature}`; }
   _tyre(b) { return this._units.pressure === "psi" ? `${this._n(b * 14.5038)} psi` : `${this._n(b, 1)} bar`; }
   _money(x) { return x.toLocaleString(this._lang, { style: "currency", currency: this._hass.config.currency || "EUR" }); }
-  _dur(m) { return m < 60 ? `${m} min` : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")} h`; }
+  _dur(m) { return m < 60 ? `${m}\u00a0min` : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}\u00a0h`; }
   _date(v, o) { return new Intl.DateTimeFormat(this._lang, { timeZone: this._hass.config.time_zone, ...o }).format(typeof v === "string" ? new Date(v) : v); }
   _day(v) { return this._date(v, { day: "2-digit", month: "2-digit" }); }
   _time(v) {
@@ -506,7 +545,8 @@ class DriveCockpitPanel extends HTMLElement {
     $("read").hidden = $("main").hidden = $("cv").hidden = true;
     this._rows = { dl: 6, cl: 6 };
     this._month = {};
-    $("st").textContent = $("st2").textContent = "";
+    $("st").textContent = $("st2").textContent = $("st").dataset.state = "";
+    $("cvL").hidden = $("sTyres").hidden = $("mini").hidden = true;
     this._live = this._stats = null;
     $("nt").textContent = $("last").textContent = "";
     this._statsAt = 0;
@@ -590,6 +630,7 @@ class DriveCockpitPanel extends HTMLElement {
     const v = this._live, t = this._t, small = !this._wide && this._tab !== "now";
     if (!v) return;
     const state = v.state === "lost" ? t.lost : t.states[v.state] || v.state;
+    this._$("st").dataset.state = small && v.battery != null ? "" : v.state;
     this._$("st").textContent = small && v.battery != null ? `${v.battery}\u00a0%` : state;
     this._$("st2").textContent = small && v.battery != null ? (v.range == null ? state : this._len(v.range))
       : v.state === "driving" && v.speed != null ? this._speed(v.speed)
@@ -603,6 +644,12 @@ class DriveCockpitPanel extends HTMLElement {
     if (!this._playing) this._rest();
     $("read").hidden = false;
     $("read").classList.toggle("bare", v.battery == null);
+    const low = v.battery != null && v.battery < 15 && v.state !== "charging";
+    $("read").classList.toggle("low", low);
+    $("warn").hidden = !low;
+    $("mini").hidden = v.battery == null;
+    $("mini").classList.toggle("low", low);
+    $("mini").firstElementChild.style.width = `${v.battery ?? 0}%`;
     if (v.battery == null) return;
     $("pc").textContent = v.battery;
     $("fill").style.width = `${v.battery}%`;
@@ -615,13 +662,14 @@ class DriveCockpitPanel extends HTMLElement {
     const values = {};
     if (v.inside != null) values.inside = this._temp(v.inside, 1);
     if (v.outside != null) values.outside = this._temp(v.outside, 1);
-    for (const w of ["fl", "fr", "rl", "rr"]) if (v.tyres?.[w]) values[w] = this._tyre(v.tyres[w]);
+    for (const w of WHEELS) if (v.tyres?.[w]) values[w] = this._tyre(v.tyres[w]);
+    $("sTyres").hidden = !WHEELS.some((w) => values[w]);
+    for (const w of WHEELS) this.shadowRoot.querySelector(`#tyres [data-w="${w}"] b`).textContent = values[w] || "–";
     const pinned = Object.keys(values).filter((k) => this._pins[k]);
     const tips = this._car.scene?.tips, below = (y) => y > 50 || (tips && y < 18);
     $("pins").innerHTML = pinned.map((k) => `<span class="pin ${below(this._pins[k][1]) ? "up" : "dn"} ${tips ? "tip" : ""} ${tips && this._pins[k][0] > 72 ? "flip" : ""}" style="left:${this._pins[k][0]}%;top:${this._pins[k][1]}%"><b>${values[k]}</b>${t[k]}</span>`).join("");
-    const rest = Object.keys(values).filter((k) => !pinned.includes(k));
-    const spec = rest.filter((k) => k.length > 2).map((k) => [t[k][0].toUpperCase() + t[k].slice(1), values[k]]);
-    spec.push(...rest.filter((k) => k.length === 2).map((k) => [`${t.tyre} ${t[k]}`, values[k]]));
+    const rest = Object.keys(values).filter((k) => !pinned.includes(k) && !WHEELS.includes(k));
+    const spec = rest.map((k) => [t[k][0].toUpperCase() + t[k].slice(1), values[k]]);
     if (v.odometer) spec.push([t.odo, this._len(v.odometer)]);
     if (v.version) spec.push([t.software, esc(v.version)]);
     this._spec("nt", spec);
@@ -837,20 +885,21 @@ class DriveCockpitPanel extends HTMLElement {
     const $ = (x) => this._$(x), t = this._t, month = this._stats.months.at(-1), before = this._stats.months.at(-2);
     $("sNow").hidden = !month;
     if (!month) return;
-    const name = (m) => this._monthName(m.month), len = this._units.length;
+    const name = (m) => this._monthName(m.month, "short").replace(".", ""), len = this._units.length;
     const rows = [
       [t.driven, (m) => m.distance && this._len(m.distance), 0], [t.charged, (m) => (m.ac || m.dc) && `${this._n((m.ac || 0) + (m.dc || 0))}\u00a0kWh`, 1],
       [t.paid, (m) => m.cost && this._money(m.cost), 2], [t.used, (m) => m.consumption > 0 && `${this._n(m.consumption / this._k)}\u00a0Wh/${len}`, 3],
     ].filter(([, get]) => get(month) || (before && get(before)));
     $("sNowT").textContent = this._sofar(month.month);
-    $("sums").innerHTML = rows.map(([label, get, tone]) => `<div><dt>${label}</dt><dd class="c${tone}">${get(month) || "–"}${before ? `<small>${name(before)} ${get(before) || "–"}</small>` : ""}</dd></div>`).join("");
+    $("sums").innerHTML = rows.map(([label, get, tone]) => `<div><dt>${label}</dt><dd class="c${tone}">${get(month) || "–"}${before ? `<small>${name(before)}\u00a0${get(before) || "–"}</small>` : ""}</dd></div>`).join("");
+  }
+
+  _running(key) {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: this._hass.config.time_zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).startsWith(key);
   }
 
   // The month with a hint if it is not over yet.
-  _sofar(key) {
-    const today = new Intl.DateTimeFormat("en-CA", { timeZone: this._hass.config.time_zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-    return today.startsWith(key) ? this._t.soFar(this._monthName(key)) : this._monthName(key);
-  }
+  _sofar(key) { return this._running(key) ? this._t.soFar(this._monthName(key)) : this._monthName(key); }
 
   // Every drive leaves its own trail of light.
   _trail(way) {
@@ -865,15 +914,16 @@ class DriveCockpitPanel extends HTMLElement {
     return `<svg viewBox="-9 -9 118 118" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">${draw(14, 0.2)}${draw(5.5, 1)}<circle cx="${x}" cy="${y}" r="7" fill="#fff"/></svg>`;
   }
 
-  // Every charge shows where in the battery it happened and how strong it was.
+  // A fast charge shows how strong it was across the battery, any other where in the battery it happened.
   _shape(charge) {
-    const y = (kw) => (31 - (Math.min(kw, 250) / 250) ** 0.38 * 29).toFixed(1), points = charge.power, thin = 'vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"';
-    const color = charge.dc ? "var(--turn)" : "var(--port)", base = `<path d="M0 31H100" stroke="#fff" stroke-opacity=".17" stroke-width="2" ${thin}/>`;
-    const flat = !points.some(([, kw]) => kw > 25);
-    const svg = (inner) => `<svg ${flat ? 'class="flat" viewBox="0 18 100 14"' : 'viewBox="0 0 100 32"'} preserveAspectRatio="none" fill="none" aria-hidden="true">${base}${inner}</svg>`;
-    if (points.length < 2) return charge.to == null ? "" : svg(`<path d="M${charge.from ?? 0} 31H${charge.to}" stroke="${color}" stroke-width="4" ${thin}/>`);
-    const line = points.map(([level, kw]) => `${level} ${y(kw)}`).join("L");
-    return svg(`<path d="M${points[0][0]} 31L${line}V31Z" fill="${color}" fill-opacity=".26"/><path d="M${line}" stroke="${color}" stroke-width="2.500" ${thin}/>`);
+    const points = charge.power;
+    if (points.length < 2 || !points.some(([, kw]) => kw > 25)) {
+      const from = charge.from ?? 0;
+      return charge.to == null ? "" : `<span class="span${charge.dc ? " dc" : ""}" aria-hidden="true"><i style="left:${from}%;width:${Math.max(1, charge.to - from)}%"></i></span>`;
+    }
+    const y = (kw) => (31 - (Math.min(kw, 250) / 250) ** 0.38 * 29).toFixed(1), thin = 'vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"';
+    const color = charge.dc ? "var(--turn)" : "var(--port)", line = points.map(([level, kw]) => `${level} ${y(kw)}`).join("L");
+    return `<svg viewBox="0 0 100 32" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M0 31H100" stroke="#fff" stroke-opacity=".17" stroke-width="2" ${thin}/><path d="M${points[0][0]} 31L${line}V31Z" fill="${color}" fill-opacity=".26"/><path d="M${line}" stroke="${color}" stroke-width="2.500" ${thin}/></svg>`;
   }
 
   // How much of the energy reaches the battery. The bands are as thick as their share.
@@ -931,6 +981,7 @@ class DriveCockpitPanel extends HTMLElement {
     const about = t.tempP(t.one[len], t.tempA(edge(best.temp), top(best.temp + 5), wh(best)), more >= 10 ? t.tempB(edge(cold.temp), top(cold.temp + 5), wh(cold)) : "");
     const max = Math.max(...rows.map((r) => r.consumption));
     $("tc").classList.toggle("many", rows.length > 9);
+    $("tcap").textContent = t.tempC(len, `°${this._units.temperature}`);
     $("tc").innerHTML = rows.map((r) => `<div class="${r.distance < 100 ? "weak" : ""}" title="${this._len(r.distance)}"><em>${wh(r)}</em><i style="height:${r.consumption / max * 76}%;background:${tempColor(r.temp)}"></i><span>${edge(r.temp)}</span></div>`).join("");
     $("sTempW").textContent = `${about} ` + t.tempN(this._units.temperature === "F" ? 9 : 5, `°${this._units.temperature}`) + (rows.some((r) => r.distance < 100) ? t.tempF(this._len(100)) : "");
   }
@@ -946,9 +997,15 @@ class DriveCockpitPanel extends HTMLElement {
     const key = keys.includes(this._keys[id]) ? this._keys[id] : keys[0], max = Math.max(...rows.map((m) => sum(m, key)));
     const shown = rows.find((m) => m.month === this._month[id]) || rows.at(-1);
     const more = key === "kwh" && shown.lost > 0 ? t.lossOf(`${this._n(shown.lost)}\u00a0kWh`) : "";
-    $(`${id}R`).innerHTML = `<b>${say[key](shown)}</b>${[this._sofar(shown.month), more].filter(Boolean).join(", ")}`;
+    // The usual month, from the months that are over, in the measure named above the columns.
+    const len = this._units.length, value = { km: (m) => (m.distance || 0) * this._k, wh: (m) => Math.max(0, m.consumption || 0) / this._k, eur: (m) => m.cost || 0, kwh: (m) => (m.ac || 0) + (m.dc || 0) };
+    const past = rows.filter((m) => !this._running(m.month)).map(value[key]).filter((v) => v > 0);
+    const usual = past.length > 1 ? past.reduce((a, b) => a + b, 0) / past.length : 0;
+    const unit = { km: (v) => `${this._n(v)}\u00a0${len}`, wh: (v) => `${this._n(v)}\u00a0Wh/${len}`, eur: (v) => this._money(v), kwh: (v) => `${this._n(v)}\u00a0kWh` };
+    $(`${id}R`).innerHTML = `<b>${say[key](shown)}</b>${[this._sofar(shown.month), more].filter(Boolean).join(", ")}${usual ? `<span class="usual"><i></i>Ø ${unit[key](usual)}</span>` : ""}`;
     $(`${id}C`).classList.toggle("many", rows.length > 9);
-    $(`${id}C`).innerHTML = rows.map((m) => `<button data-m="${m.month}" aria-pressed="${m === shown}" aria-label="${this._monthName(m.month)}: ${say[key](m)}">${parts[key](m).filter((p) => p[0] > 0).map(([v, c]) => `<i style="height:${v / max * 84}%;background:var(--${c})"></i>`).join("")}<span>${this._monthName(m.month, "short").replace(".", "")}</span></button>`).join("");
+    $(`${id}C`).innerHTML = rows.map((m) => `<button data-m="${m.month}" aria-pressed="${m === shown}" aria-label="${this._monthName(m.month)}: ${say[key](m)}">${parts[key](m).filter((p) => p[0] > 0).map(([v, c]) => `<i style="height:${v / max * 84}%;--c:var(--${c})"></i>`).join("")}<span>${this._monthName(m.month, "short").replace(".", "")}</span></button>`).join("")
+      + (usual ? `<div class="avg" style="bottom:calc(25px + ${(usual / max * 0.84 * 226).toFixed(1)}px)"></div>` : "");
     $(`${id}K`).innerHTML = keys.map((k) => `<button data-k="${k}" aria-pressed="${k === key}">${t.keys[k]}</button>`).join("");
     if (id === "mc") $("mcN").textContent = key === "kwh" ? t.monthE : "";
   }
@@ -1027,10 +1084,16 @@ class DriveCockpitPanel extends HTMLElement {
     if (!w) return;
     const x = (v) => l + (v - X[0]) / (X[1] - X[0]) * (w - l - r), y = (v) => t + (Y[1] - v) / (Y[1] - Y[0]) * (h - t - b);
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    const at = (p) => p.map(([a, q]) => `${x(a).toFixed(1)} ${y(q).toFixed(1)}`).join("L");
+    const stroke = (p, c, width, alpha = 1) => `<path d="M${at(p)}" fill="none" stroke="var(--${c})" stroke-width="${width}" stroke-opacity="${alpha}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    // An area means "this much", so it only fills where the axis starts at zero. Otherwise the line just glows.
+    const under = Y[0] === 0
+      ? lines.slice(-1).map(([p, c]) => `<defs><linearGradient id="${svg.id || "p"}G" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--${c})" stop-opacity=".34"/><stop offset="1" stop-color="var(--${c})" stop-opacity="0"/></linearGradient></defs><path d="M${x(p[0][0]).toFixed(1)} ${h - b}L${at(p)}V${h - b}Z" fill="url(#${svg.id || "p"}G)"/>`).join("")
+      : lines.map(([p, c, s]) => stroke(p, c, s + 8, 0.16)).join("");
     svg.innerHTML = yt.map(([v, s]) => `<line x1="${l}" x2="${w - r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${l - 8}" y="${y(v) + 4}" text-anchor="end">${s}</text>`).join("")
       + xt.map(([v, s]) => `<text x="${Math.min(x(v), w - 24)}" y="${h - 6}" text-anchor="middle">${s}</text>`).join("")
-      + lines.slice(-1).map(([p, c]) => `<defs><linearGradient id="${svg.id || "p"}G" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--${c})" stop-opacity=".34"/><stop offset="1" stop-color="var(--${c})" stop-opacity="0"/></linearGradient></defs><path d="M${x(p[0][0]).toFixed(1)} ${h - b}L${p.map(([a, q]) => `${x(a).toFixed(1)} ${y(q).toFixed(1)}`).join("L")}V${h - b}Z" fill="url(#${svg.id || "p"}G)"/>`).join("")
-      + lines.map(([p, c, s]) => `<path d="M${p.map(([a, q]) => `${x(a).toFixed(1)} ${y(q).toFixed(1)}`).join("L")}" fill="none" stroke="var(--${c})" stroke-width="${s}" stroke-linejoin="round" stroke-linecap="round"/>`).join("")
+      + under
+      + lines.map(([p, c, s]) => stroke(p, c, s)).join("")
       + ends.map(([i, v, s], j) => `<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="var(--lamp)"/><text class="hot" x="${x(i) + (j ? 4 : 0)}" y="${y(v) + (j && ends[1][1] < ends[0][1] ? 24 : -12)}" text-anchor="${j ? "end" : "start"}">${s}</text>`).join("");
     svg._probe = { x, y, lines, say, w, t, bottom: h - b };
   }
@@ -1050,7 +1113,7 @@ class DriveCockpitPanel extends HTMLElement {
 
   _tracks(lines) {
     const cv = this._$("cv");
-    cv.hidden = lines.length < 20;
+    cv.hidden = this._$("cvL").hidden = lines.length < 20;
     if (cv.hidden) return;
     const edge = (k) => { const v = lines.flatMap((q) => [q[k], q[k + 2]]).sort((a, b) => a - b); return [v[Math.floor(v.length * 0.002)], v[Math.ceil(v.length * 0.998) - 1]]; };
     const [x0, x1] = edge(0), [y0, y1] = edge(1), pad = Math.max(x1 - x0, y1 - y0) * 0.03 + 1;
@@ -1079,7 +1142,7 @@ class DriveCockpitPanel extends HTMLElement {
     $("dt").textContent = title;
     $("ds").textContent = line;
     $("dn").textContent = $("way").textContent = "";
-    $("view").hidden = $("df").hidden = $("fl").hidden = true;
+    $("view").hidden = $("df").hidden = $("fl").hidden = $("spl").hidden = true;
     $("dlg").classList.toggle("fit", fit);
     $("dlg").showModal();
     try {
@@ -1100,12 +1163,19 @@ class DriveCockpitPanel extends HTMLElement {
   }
 
   async _route(drive) {
-    const t = this._t;
-    const points = await this._window("route", drive.id, `${this._len(drive.distance, 1)}, ${this._dur(drive.minutes)}`,
+    const $ = (x) => this._$(x), t = this._t;
+    const wait = this._window("route", drive.id, `${this._len(drive.distance, 1)}, ${this._dur(drive.minutes)}`,
       `${this._day(drive.date)} ${this._time(drive.date)}, ${t.topSpeed} ${this._speed(drive.top_speed)}`, false);
+    const facts = [];
+    if (drive.minutes) facts.push([this._speed(drive.distance / drive.minutes * 60), t.mean]);
+    if (drive.consumption) facts.push([`${this._n(drive.consumption / this._k)}\u00a0Wh/${this._units.length}`, t.used]);
+    $("df").innerHTML = facts.map(([v, l]) => `<p><b>${v}</b>${l}</p>`).join("");
+    $("df").hidden = !facts.length;
+    const points = await wait;
     if (!points) return;
     const shown = this._shown;
-    this._$("dn").textContent = t.routeP;
+    $("spl").innerHTML = `<span>0</span>${ramp([0, 0.25, 0.5, 0.75, 1].map((f) => speedColor(f)))}<span>${this._speed(Math.max(...points.map((p) => p[2] || 0)))}</span>`;
+    $("spl").hidden = false;
     this._line(points);
     if (!await this._hasMap() || this._shown !== shown) return;
     this._views([["map", t.map], ["line", t.line]], (view) => {
@@ -1169,8 +1239,9 @@ class DriveCockpitPanel extends HTMLElement {
     this._views(bySoc.length < 3 ? names.slice(1) : charge.dc ? names : names.reverse(), (view) => {
       this._redraw = draw[view];
       draw[view]();
-      $("dn").textContent = view === "soc" ? t.curveSoc + (usual ? t.curveMean : "") : t.curveTime;
+      $("dn").textContent = view === "soc" ? t.curveSoc : t.curveTime;
       svg.setAttribute("aria-label", $("dn").textContent);
+      if (view === "soc" && usual) $("dn").insertAdjacentHTML("beforeend", `<span class="legend"><span><i style="--c:var(--turn)"></i>${t.thisL}</span><span><i style="--c:var(--beam)"></i>${t.yoursL}</span></span>`);
       return view;
     });
   }
@@ -1219,6 +1290,12 @@ class DriveCockpitPanel extends HTMLElement {
       g.strokeStyle = speedColor(P[i][2] / top, a);
       g.lineWidth = w * dpr;
       g.beginPath(); g.moveTo(x(P[i - 1]), y(P[i - 1])); g.lineTo(x(P[i]), y(P[i])); g.stroke();
+    }
+    // Where it began is a ring, where it ended a dot, as on the small pictures.
+    for (const [p, fill] of [[P[0], "#0d1212"], [P.at(-1), "#f3f5f6"]]) {
+      g.beginPath(); g.arc(x(p), y(p), 6 * dpr, 0, 2 * Math.PI);
+      g.fillStyle = fill; g.fill();
+      g.lineWidth = 2.5 * dpr; g.strokeStyle = "#f3f5f6"; g.stroke();
     }
   }
 }
