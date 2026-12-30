@@ -32,7 +32,7 @@ const TEXT = {
     flowT: "Von der Säule in den Akku", drawn: "aus der Säule", arrived: "im Akku", lossIs: (e, p) => `${e} Verlust, das sind ${p}`, lossOf: (p) => `${p} Verlust`,
     flowW: "Beim Laden wird ein Teil des Stroms zu Wärme. Wie viel aus der Säule kam, errechnet TeslaMate aus den Werten des Autos. Deine Rechnung kann leicht davon abweichen.", flowX: " Ladungen ohne brauchbaren Wert zählen hier nicht mit.",
     slowLoss: "Verlust beim langsamen Laden", fastLoss: "Verlust am Schnelllader", perKwh: "pro kWh",
-    monthW: "Ohne Verluste beim Stehen und Laden.", monthE: "Gelb ist der Schnelllader, grün das langsame Laden, grau der Verlust.",
+    monthW: "Ohne Verluste beim Stehen und Laden.", monthE: "Grün ist AC (langsames Laden), Gelb DC (Schnelllader), Grau der Verlust. Die Prozente sind Anteile an der geladenen Energie.",
     per100: (c, u) => `${c} pro 100 ${u}`,
     unpriced: (n) => ` ${n === 1 ? "Eine Ladung hat" : `${n} Ladungen haben`} in TeslaMate noch keinen Preis.`,
     priceT: "Preis pro kWh", priceW: "Gerechnet mit dem Strom aus der Säule, also mit dem, was du bezahlst. Fehlt dieser Wert, zählt die Energie im Akku.", noPrice: "ohne Preis", inCharges: (e, n) => `${e} in ${n} ${n === 1 ? "Ladung" : "Ladungen"}`,
@@ -91,7 +91,7 @@ const TEXT = {
     flowT: "From the charger to the battery", drawn: "from the charger", arrived: "in the battery", lossIs: (e, p) => `${e} lost, that is ${p}`, lossOf: (p) => `${p} lost`,
     flowW: "Charging turns some of the energy into heat. TeslaMate works out how much came from the charger from what the car reports. Your bill may differ slightly.", flowX: " Charges without a usable value are not counted here.",
     slowLoss: "Lost when charging slowly", fastLoss: "Lost at fast chargers", perKwh: "per kWh",
-    monthW: "Without losses while parked or charging.", monthE: "Yellow is fast charging, green is slow charging, grey is lost.",
+    monthW: "Without losses while parked or charging.", monthE: "Green is AC (slow charging), yellow DC (fast charging), grey is lost. The percentages are shares of the energy charged.",
     per100: (c, u) => `${c} per 100 ${u}`,
     unpriced: (n) => ` ${n === 1 ? "One charge has" : `${n} charges have`} no price in TeslaMate yet.`,
     priceT: "Price per kWh", priceW: "Based on the energy from the charger, which is what you pay for. If that value is missing, the energy in the battery counts.", noPrice: "no price", inCharges: (e, n) => `${e} in ${n} ${n === 1 ? "charge" : "charges"}`,
@@ -281,10 +281,12 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .read1{color:var(--dim)}.read1 b{font-size:34px;line-height:1.1;font-weight:500;font-stretch:88%;letter-spacing:-.02em;color:var(--ink);margin-right:10px}
 .cols{position:relative;display:flex;align-items:flex-end;gap:clamp(4px,1cqw,12px);height:226px}
 .cols>*{flex:1;max-width:130px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:14px;line-height:1.2}.cols .weak i{opacity:.55;border:1px dashed rgba(243,245,246,.7)}
-.cols button{background:none;padding:0;border-radius:8px;font-weight:400;min-height:0}.cols button i{background:color-mix(in srgb,var(--c) 62%,var(--ground))}.cols button:hover i{background:color-mix(in srgb,var(--c) 80%,var(--ground))}.cols button[aria-pressed=true] i{background:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 35%,transparent)}.cols button[aria-pressed=true] span{color:var(--ink);font-weight:600}
+.cols button{background:none;padding:0;border-radius:8px;font-weight:400;min-height:0}.cols button i{background:color-mix(in srgb,var(--c) 66%,var(--ground))}.cols button:hover i{background:color-mix(in srgb,var(--c) 80%,var(--ground))}.cols button[aria-pressed=true] i{background:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 35%,transparent)}.cols button[aria-pressed=true] span{color:var(--ink);font-weight:600}
 /* the usual month, as a line across the columns */
 .cols>.avg{position:absolute;left:0;right:0;max-width:none;height:0;display:block;border-top:1px dashed rgba(243,245,246,.5);pointer-events:none}.usual{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px}.usual i{width:18px;border-top:1px dashed rgba(243,245,246,.6)}
 .block>.cols{margin-top:16px}.cols+.note{margin-top:14px}.cols i{display:block;border-radius:7px 7px 3px 3px;margin-top:6px;transition:height .45s cubic-bezier(.3,.8,.3,1),background-color .2s}.cols i+i{margin-top:2px;border-radius:3px}.cols span{color:var(--dim);margin-top:9px;font-size:13px;height:16px;line-height:16px}.cols em{font-weight:600;font-style:normal;font-stretch:85%}
+.cols i[data-s]{display:flex;align-items:center;justify-content:center;font-style:normal}.cols i b{position:relative;z-index:1;padding:1px 0;background:inherit;font-size:11px;line-height:1;font-stretch:85%;color:var(--ground)}.cols i small{font-size:.8em;font-weight:500}.cols{container:cols/inline-size}@container cols (max-width:340px){.cols i b.all small{display:none}}
+.mix{display:flex;gap:18px;margin-top:6px;font-size:15px;color:var(--ink)}.mix span{display:inline-flex;align-items:center;gap:7px}.mix i{width:10px;height:10px;border-radius:3px;background:var(--c)}
 .cols.many{gap:4px}.cols.many>*{font-size:12px}.cols.many span{font-size:12px}
 .op div{padding:14px 0 13px}.op p{display:flex;justify-content:space-between;gap:12px}.op p b:first-child{overflow-wrap:anywhere}.op p b+b{white-space:nowrap}.op small{display:block;color:var(--dim);font-size:14px}.op p small+small{text-align:right;white-space:nowrap}
 .op i{display:block;height:8px;border-radius:4px;margin:9px 0 8px;background:linear-gradient(90deg,color-mix(in srgb,currentColor 45%,var(--tray)),currentColor)}
@@ -1025,15 +1027,26 @@ class DriveCockpitPanel extends HTMLElement {
     if (!keys.length) return;
     const key = keys.includes(this._keys[id]) ? this._keys[id] : keys[0], max = Math.max(...rows.map((m) => sum(m, key)));
     const shown = rows.find((m) => m.month === this._month[id]) || rows.at(-1);
+    // Charged energy by kind, in whole percent that add up to 100. Losses belong to neither.
+    const share = (m) => { if (key !== "kwh" || !(m.ac || m.dc)) return null; const dc = Math.round((100 * (m.dc || 0)) / ((m.ac || 0) + (m.dc || 0))); return { port: 100 - dc, turn: dc }; };
+    const pct = (v) => `${this._n(v)}${this._lang.startsWith("de") ? "\u00a0" : ""}%`, mix = share(shown);
+    const legend = mix ? `<span class="mix">${[["port", "AC"], ["turn", "DC"]].map(([c, name]) => `<span><i style="--c:var(--${c})"></i>${name} ${pct(mix[c])}</span>`).join("")}</span>` : "";
     const more = key === "kwh" && shown.lost > 0 ? t.lossOf(`${this._n(shown.lost)}\u00a0kWh`) : "";
     // The usual month, from the months that are over, in the measure named above the columns.
     const len = this._units.length, value = { km: (m) => (m.distance || 0) * this._k, wh: (m) => Math.max(0, m.consumption || 0) / this._k, eur: (m) => m.cost || 0, kwh: (m) => (m.ac || 0) + (m.dc || 0) };
     const past = rows.filter((m) => !this._running(m.month)).map(value[key]).filter((v) => v > 0);
     const usual = past.length > 1 ? past.reduce((a, b) => a + b, 0) / past.length : 0;
     const unit = { km: (v) => `${this._n(v)}\u00a0${len}`, wh: (v) => `${this._n(v)}\u00a0Wh/${len}`, eur: (v) => this._money(v), kwh: (v) => `${this._n(v)}\u00a0kWh` };
-    $(`${id}R`).innerHTML = `<b>${say[key](shown)}</b>${[this._sofar(shown.month), more].filter(Boolean).join(", ")}${usual ? `<span class="usual"><i></i>Ø ${unit[key](usual)}</span>` : ""}`;
+    $(`${id}R`).innerHTML = `<b>${say[key](shown)}</b>${[this._sofar(shown.month), more].filter(Boolean).join(", ")}${legend}${usual ? `<span class="usual"><i></i>Ø ${unit[key](usual)}</span>` : ""}`;
     $(`${id}C`).classList.toggle("many", rows.length > 9);
-    $(`${id}C`).innerHTML = rows.map((m) => `<button data-m="${m.month}" aria-pressed="${m === shown}" aria-label="${this._monthName(m.month)}: ${say[key](m)}">${parts[key](m).filter((p) => p[0] > 0).map(([v, c]) => `<i style="height:${v / max * 84}%;--c:var(--${c})"></i>`).join("")}<span>${this._monthName(m.month, "short").replace(".", "")}</span></button>`).join("")
+    $(`${id}C`).innerHTML = rows.map((m) => {
+      const of = share(m), column = parts[key](m).filter((p) => p[0] > 0).map(([v, c]) => {
+        // A part under 15 pixels has no room for its number; the line above names it.
+        const text = of?.[c] != null && (v / max) * 0.84 * 226 >= 15 ? `<b${of[c] > 99 ? ' class="all"' : ""}>${of[c]}<small>%</small></b>` : "";
+        return `<i${text ? " data-s" : ""} style="height:${v / max * 84}%;--c:var(--${c})">${text}</i>`;
+      }).join("");
+      return `<button data-m="${m.month}" aria-pressed="${m === shown}" aria-label="${this._monthName(m.month)}: ${say[key](m)}${of ? `, AC ${pct(of.port)}, DC ${pct(of.turn)}` : ""}">${column}<span>${this._monthName(m.month, "short").replace(".", "")}</span></button>`;
+    }).join("")
       + (usual ? `<div class="avg" style="bottom:calc(25px + ${(usual / max * 0.84 * 226).toFixed(1)}px)"></div>` : "");
     $(`${id}K`).innerHTML = keys.map((k) => `<button data-k="${k}" aria-pressed="${k === key}">${t.keys[k]}</button>`).join("");
     if (id === "mc") $("mcN").textContent = key === "kwh" ? t.monthE : "";
