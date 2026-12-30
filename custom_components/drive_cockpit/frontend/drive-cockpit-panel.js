@@ -32,7 +32,7 @@ const TEXT = {
     flowT: "Von der Säule in den Akku", drawn: "aus der Säule", arrived: "im Akku", lossIs: (e, p) => `${e} Verlust, das sind ${p}`, lossOf: (p) => `${p} Verlust`,
     flowW: "Beim Laden wird ein Teil des Stroms zu Wärme. Wie viel aus der Säule kam, errechnet TeslaMate aus den Werten des Autos. Deine Rechnung kann leicht davon abweichen.", flowX: " Ladungen ohne brauchbaren Wert zählen hier nicht mit.",
     slowLoss: "Verlust beim langsamen Laden", fastLoss: "Verlust am Schnelllader", perKwh: "pro kWh",
-    monthW: "Ohne Verluste beim Stehen und Laden.", monthE: "Gelb ist der Schnelllader, grün das langsame Laden, grau der Verlust.",
+    monthW: "Ohne Verluste beim Stehen und Laden.", monthE: "Grün ist AC (langsames Laden), Gelb DC (Schnelllader), Grau der Verlust. Die Prozente sind Anteile an der geladenen Energie.",
     per100: (c, u) => `${c} pro 100 ${u}`,
     unpriced: (n) => ` ${n === 1 ? "Eine Ladung hat" : `${n} Ladungen haben`} in TeslaMate noch keinen Preis.`,
     priceT: "Preis pro kWh", priceW: "Gerechnet mit dem Strom aus der Säule, also mit dem, was du bezahlst. Fehlt dieser Wert, zählt die Energie im Akku.", noPrice: "ohne Preis", inCharges: (e, n) => `${e} in ${n} ${n === 1 ? "Ladung" : "Ladungen"}`,
@@ -91,7 +91,7 @@ const TEXT = {
     flowT: "From the charger to the battery", drawn: "from the charger", arrived: "in the battery", lossIs: (e, p) => `${e} lost, that is ${p}`, lossOf: (p) => `${p} lost`,
     flowW: "Charging turns some of the energy into heat. TeslaMate works out how much came from the charger from what the car reports. Your bill may differ slightly.", flowX: " Charges without a usable value are not counted here.",
     slowLoss: "Lost when charging slowly", fastLoss: "Lost at fast chargers", perKwh: "per kWh",
-    monthW: "Without losses while parked or charging.", monthE: "Yellow is fast charging, green is slow charging, grey is lost.",
+    monthW: "Without losses while parked or charging.", monthE: "Green is AC (slow charging), yellow DC (fast charging), grey is lost. The percentages are shares of the energy charged.",
     per100: (c, u) => `${c} per 100 ${u}`,
     unpriced: (n) => ` ${n === 1 ? "One charge has" : `${n} charges have`} no price in TeslaMate yet.`,
     priceT: "Price per kWh", priceW: "Based on the energy from the charger, which is what you pay for. If that value is missing, the energy in the battery counts.", noPrice: "no price", inCharges: (e, n) => `${e} in ${n} ${n === 1 ? "charge" : "charges"}`,
@@ -126,6 +126,8 @@ const TEXT = {
 
 const fmtPct = (p, lang) => p.toLocaleString(lang, { maximumFractionDigits: p < 3 ? 1 : 0 });
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+// A number with its unit (or currency sign) set smaller, as the percent sign beside the battery is.
+const units = (text) => esc(text).replace(/\s*[^\d\s.,'’−–\-&#;]+/g, '<span class="u">$&</span>');
 
 // Lights on and off, in milliseconds: [time, front, rear]
 const SHOW = [[0, 1, 1], [70, 0, 1], [100, 0, 0], [1430, 1, 0], [2630, 1, 1], [2970, 0, 1], [3270, 0, 0], [3530, 1, 0], [3830, 1, 1], [4170, 0, 1], [4470, 0, 0], [4730, 1, 0], [5030, 1, 1], [5400, 0, 1], [5750, 0, 0]];
@@ -136,20 +138,21 @@ const DRAWN = {
   ratio: 1600 / 900,
   pins: { inside: [50, 5], outside: [76, 12], fl: [23, 88], rl: [71, 88] },
   base: `<svg viewBox="0 0 1600 900" aria-hidden="true"><defs>
-    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d8178"/><stop offset=".3" stop-color="#3b4b44"/><stop offset=".62" stop-color="#24312c"/><stop offset="1" stop-color="#0f1714"/></linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d8178"/><stop offset=".3" stop-color="#3b4b44"/><stop offset=".62" stop-color="#24312c"/><stop offset="1" stop-color="#1b2824"/></linearGradient>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#27352f"/><stop offset=".45" stop-color="#0b110f"/><stop offset="1" stop-color="#1a2521"/></linearGradient>
     <linearGradient id="r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d5e6ee" stop-opacity="0"/><stop offset=".45" stop-color="#d5e6ee" stop-opacity=".85"/><stop offset="1" stop-color="#d5e6ee" stop-opacity="0"/></linearGradient>
     <radialGradient id="s"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
     <radialGradient id="m"><stop offset="0" stop-color="#1d2823"/><stop offset="1" stop-color="#0d1412"/></radialGradient></defs>
     <ellipse cx="800" cy="470" rx="800" ry="420" fill="url(#m)"/><ellipse cx="800" cy="742" rx="720" ry="42" fill="url(#s)"/>
     <path d="M186 640C176 590 180 540 206 506C300 456 420 424 548 408C650 326 760 268 884 254C1040 242 1180 300 1300 396C1350 404 1392 414 1408 436C1428 490 1432 590 1418 644C1414 664 1398 672 1370 674L1344 674A148 148 0 0 0 1048 674L574 676A148 148 0 0 0 278 676L226 674C200 670 190 660 186 640Z" fill="url(#b)"/>
+    <path d="M186 640C176 590 180 540 206 506C300 456 420 424 548 408C650 326 760 268 884 254C1040 242 1180 300 1300 396C1350 404 1392 414 1408 436C1428 490 1432 590 1418 644C1414 664 1398 672 1370 674L1344 674A148 148 0 0 0 1048 674L574 676A148 148 0 0 0 278 676L226 674C200 670 190 660 186 640Z" fill="none" stroke="#d5e6ee" stroke-opacity=".2" stroke-width="5"/>
     <path d="M590 410C684 336 780 290 884 280C1010 272 1130 316 1226 390C1180 404 1130 410 1070 412L620 422C596 424 580 420 590 410Z" fill="url(#g)"/>
     <path d="M872 280L858 416M1090 326L1106 410" stroke="#2c3a34" stroke-width="12" fill="none"/>
     <path d="M206 506C300 456 420 424 548 408C650 326 760 268 884 254C1040 242 1180 300 1300 396C1350 404 1392 414 1408 436" stroke="url(#r)" stroke-width="5" fill="none"/>
     <path d="M250 520C520 470 960 466 1390 482" stroke="#8fa39a" stroke-opacity=".35" stroke-width="3" fill="none"/>
     <path d="M592 430C584 520 596 610 624 664M862 420C866 510 866 600 858 672M1112 412C1112 470 1084 520 1056 552" stroke="#0b110f" stroke-opacity=".8" stroke-width="3" fill="none"/>
     <path d="M790 478h54M1036 474h54" stroke="#0b110f" stroke-width="7" stroke-linecap="round"/>
-    <path d="M212 512C240 494 280 482 322 476C312 496 276 510 214 522Z" fill="#1a2521"/><path d="M1322 420C1356 420 1392 428 1406 444L1410 466C1380 452 1348 442 1322 438Z" fill="#3a1511"/>
+    <path d="M212 512C240 494 280 482 322 476C312 496 276 510 214 522Z" fill="#4b5f58"/><path d="M1322 420C1356 420 1392 428 1406 444L1410 466C1380 452 1348 442 1322 438Z" fill="#6b241b"/>
     ${[426, 1196].map((x) => `<circle cx="${x}" cy="664" r="116" fill="#070b0a"/><circle cx="${x}" cy="664" r="84" fill="#19231f" stroke="#55675f" stroke-width="4"/>${[0, 72, 144, 216, 288].map((a) => `<path d="M${x - 9} 646L${x - 17} 586H${x + 17}L${x + 9} 646Z" fill="#41524b" transform="rotate(${a} ${x} 664)"/>`).join("")}<circle cx="${x}" cy="664" r="18" fill="#55675f"/>`).join("")}</svg>`,
   front: `<svg viewBox="0 0 1600 900" aria-hidden="true"><defs><radialGradient id="f"><stop offset="0" stop-color="#eaf5fa" stop-opacity=".85"/><stop offset=".25" stop-color="#d5e6ee" stop-opacity=".3"/><stop offset="1" stop-color="#d5e6ee" stop-opacity="0"/></radialGradient><filter id="z" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="16"/></filter><linearGradient id="k" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#d5e6ee" stop-opacity=".5"/><stop offset="1" stop-color="#d5e6ee" stop-opacity="0"/></linearGradient></defs>
     <g filter="url(#z)"><path d="M224 504L30 470V700L214 532Z" fill="url(#k)"/></g><ellipse cx="236" cy="502" rx="230" ry="150" fill="url(#f)"/><path d="M212 512C240 494 280 482 322 476C312 496 276 510 214 522Z" fill="#fff"/></svg>`,
@@ -166,7 +169,7 @@ const CSS = `
 .app{color:var(--ink);font:400 16px/1.45 "Drive Cockpit Saira",system-ui,sans-serif;-webkit-text-size-adjust:100%;--pad:18px;--foot:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));--top:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px))}
 h1,h2,h3,p,dl,dd{margin:0}b{font-weight:600}h2{font-size:21px;line-height:1.2;font-weight:600}h3{font-size:21px;line-height:1.25;font-weight:600}
 button{font:500 16px/1 "Drive Cockpit Saira",system-ui,sans-serif;color:var(--ink);background:color-mix(in srgb,#fff 9%,transparent);border:0;min-height:44px;padding:0 18px;border-radius:22px;cursor:pointer}
-button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-visible{outline:3px solid var(--beam);outline-offset:2px}
+button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-visible{outline:3px solid var(--beam);outline-offset:2px}button{transition:background-color .16s ease,color .16s ease,transform .12s ease}button:active{transform:scale(.98)}
 .main{background:var(--ink);color:var(--night);font-weight:600}.main:disabled{opacity:.6;cursor:default}.main:hover{background:#fff}
 .x{width:44px;padding:0;flex:none}.x svg{width:24px;height:24px;display:block;margin:auto}
 .seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:24px;background:color-mix(in srgb,#fff 8%,transparent);width:fit-content;max-width:100%}.seg button{background:none;min-height:44px;border-radius:22px;color:var(--dim)}.seg button:hover{color:var(--ink)}.seg button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--ink);color:var(--night)}
@@ -190,9 +193,10 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .charging .tail{animation:pulse 2.6s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
 .pin{position:absolute;font-size:13px;line-height:1.25;color:#cbd2d7;white-space:nowrap;padding-left:8px;text-shadow:0 0 6px rgba(0,0,0,.9),0 1px 2px rgba(0,0,0,.85)}.pin b{display:block;color:var(--ink);font-size:17px}
 .pin::before{content:"";position:absolute;left:0;width:1px;height:calc(100% + var(--l,4cqw));background:rgba(238,243,239,.55)}.up::before{bottom:0}.dn::before{top:0}
+.pin::after{content:"";position:absolute;left:-1.5px;width:4px;height:4px;border-radius:50%;background:rgba(238,243,239,.9)}.pin.up::after{bottom:calc(100% + var(--l,4cqw) - 2px)}.pin.dn::after{top:calc(100% + var(--l,4cqw) - 2px)}.pin.flip::after{left:auto;right:-1.5px}
 .pin.tip{--l:4cqw}.pin.tip.up{transform:translateY(var(--l))}.pin.tip.dn{transform:translateY(calc(-100% - var(--l)))}
 .pin.flip{padding:0 8px 0 0;text-align:right}.pin.flip::before{left:auto;right:0}.pin.tip.flip.up{transform:translate(-100%,var(--l))}.pin.tip.flip.dn{transform:translate(-100%,calc(-100% - var(--l)))}
-.read{position:relative;z-index:3;margin-top:calc(-1*min(10cqw,var(--cap)*.09));padding:0 var(--pad) 40px}.drawn+.read{margin-top:14px}
+.read{position:relative;z-index:3;margin-top:calc(-1*min(10cqw,var(--cap)*.09));padding:0 var(--pad) 28px}.drawn+.read{margin-top:22px}.car-ctl{margin-top:18px}.car-ctl button{font-size:15px}
 @media (max-height:520px){.app:not(.wide) .pct{font-size:72px}.app:not(.wide) .bat{margin-top:14px}.app:not(.wide) .mine{margin-top:12px}.app:not(.wide) .mine b{font-size:19px}.app:not(.wide) .read{padding-bottom:24px}}
 /* phone held sideways: the car and its battery sit side by side */
 @media (max-height:520px) and (min-width:560px){
@@ -223,43 +227,47 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .app:not(.wide) :is(.head,.read){width:100%;max-width:calc(640px + var(--pad)*2);margin-inline:auto}.app:not(.wide) .panes>*{max-width:640px;margin-inline:auto}
 .block>.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}.block>.top+*{margin-top:8px}.block>.note{margin-bottom:12px}
 .why{width:44px;padding:0;flex:none;background:none;color:var(--dim);margin-right:-8px}.why span{display:block;width:26px;height:26px;margin:auto;border-radius:50%;font-size:14px;line-height:26px;background:color-mix(in srgb,#fff 11%,transparent)}.why:hover{background:none}.why:hover span{color:var(--ink)}.why[aria-expanded=true] span{background:var(--ink);color:var(--night)}
-.huge{font-size:clamp(60px,18.500cqw,96px);line-height:.92;color:var(--tone)}.huge+p{margin-top:12px;font-size:17px}
+.huge{font-size:clamp(60px,18.500cqw,96px);line-height:.92;color:var(--tone)}.huge+p{margin-top:12px;font-size:17px}.huge .u{font-size:.52em;font-weight:400;letter-spacing:0;opacity:.75}
 .trail{width:calc(100% + var(--pad)*2);margin-left:calc(var(--pad)*-1);height:auto;display:block}
 /* Only what you can tap sits in a box. Everything else is set apart by a line. */
 .list,.last li{background:var(--tray);border-radius:24px}.list,.last{list-style:none;margin:0;padding:0}.list{padding:4px 18px}.list li+li,.spec div,.op>div{border-top:1px solid var(--rule)}
 .list li:has(.row:active),.last li:has(.row:active){background:color-mix(in srgb,#fff 8%,var(--tray))}@media (hover:hover){.last li:hover{background:color-mix(in srgb,#fff 4%,var(--tray))}}
 .last{display:grid;gap:12px}.last .row{padding:14px 18px;border-radius:24px}
 .row{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:0 14px;align-items:center;width:100%;min-height:80px;padding:12px 0;background:none;border-radius:12px;text-align:left;font-weight:400;line-height:1.35}
-.row:hover{background:none}.row:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.row:hover{background:none}.list .row{width:calc(100% + 20px);margin-inline:-10px;padding-inline:10px}@media (hover:hover){.list .row:hover{background:color-mix(in srgb,#fff 5%,transparent)}}
 .row svg{width:60px;height:60px;display:block;overflow:visible}.row b{font-size:21px;line-height:1.25}.row small{display:block;font-size:14px;color:var(--dim)}.row>span{overflow-wrap:anywhere}.row>em{font-style:normal;font-size:17px;text-align:right;white-space:nowrap}
-.row.c{grid-template-columns:minmax(0,1fr) auto;align-items:start}.row.c>em{font-weight:500;line-height:1.55}.row.c>em small{font-weight:400}.row.c svg{grid-column:1/-1;width:100%;height:32px;margin:12px 0 4px}
+.row.c{grid-template-columns:minmax(0,1fr) auto;align-items:start}.row.c>em{font-weight:500;line-height:1.55}.row.c>em small{font-weight:400}.row.c svg{grid-column:1/-1;width:100%;height:40px;margin:12px 0 4px}
 /* a charge with no curve worth drawing: its part of the battery, as a strip */
 .row.c .span{grid-column:1/-1;position:relative;height:8px;margin:14px 0 8px;border-radius:4px;background:rgba(213,230,238,.13)}.span i{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#14614f,#2bd0a6 60%,#a9f5de);box-shadow:0 0 14px rgba(43,208,166,.4)}.span.dc i{background:linear-gradient(90deg,#7a5312,#ffc24a 60%,#ffe9b8);box-shadow:0 0 14px rgba(255,194,74,.35)}
 .more{width:100%;margin-top:10px}
 /* this month beside the one before */
-.sums{display:grid;grid-template-columns:1fr 1fr}.sums div{padding:14px 0 16px;border-top:1px solid var(--rule)}.sums div:nth-child(even){padding-left:18px;border-left:1px solid var(--rule)}.sums dt{color:var(--dim);font-size:15px}.sums dd{font-size:28px;line-height:1.15;font-weight:500;font-stretch:88%;letter-spacing:-.015em;white-space:nowrap}.sums small{display:block;font-size:14px;font-weight:400;font-stretch:100%;letter-spacing:0;color:var(--dim);margin-top:5px;white-space:nowrap}.sums .c0{color:var(--tail)}.sums .c1{color:var(--port)}.sums .c2{color:var(--turn)}.sums .c3{color:var(--lamp)}
+.sums{display:grid;grid-template-columns:1fr 1fr}.sums div{padding:14px 0 16px;border-top:1px solid var(--rule)}.sums div:nth-child(even){padding-left:18px;border-left:1px solid var(--rule)}.sums dt{color:var(--dim);font-size:15px}.sums dd{font-size:28px;line-height:1.15;font-weight:500;font-stretch:88%;letter-spacing:-.015em;white-space:nowrap}.sums small{display:block;font-size:14px;font-weight:400;font-stretch:100%;letter-spacing:0;color:var(--dim);margin-top:5px;white-space:nowrap}.sums .u{font-size:.65em;font-weight:400;letter-spacing:0;color:inherit;opacity:.8}.sums .c0{color:var(--tail)}.sums .c1{color:var(--port)}.sums .c2{color:var(--turn)}.sums .c3{color:var(--lamp)}
 .spec div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;align-items:baseline}.spec dt{color:var(--dim)}.spec dd{font-weight:600;text-align:right}.spec small{display:block;font-weight:400;color:var(--dim);font-size:14px}.spec:empty{display:none}
 /* the four tyres, as seen from above */
 .tyres{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr);grid-template-areas:"fl car fr" "rl car rr";gap:26px 18px;align-items:center}.tyres p{color:var(--dim);font-size:14px;line-height:1.35}.tyres b{display:block;color:var(--ink);font-size:26px;line-height:1.15;font-weight:500;font-stretch:88%;letter-spacing:-.01em}
 .tyres [data-w$=l]{text-align:right}.tyres [data-w=fl]{grid-area:fl}.tyres [data-w=fr]{grid-area:fr}.tyres [data-w=rl]{grid-area:rl}.tyres [data-w=rr]{grid-area:rr}.tyres svg{grid-area:car;width:92px;height:150px}
 /* what a colour or a line stands for, where it is used */
 .legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0;font-size:13px;color:var(--dim)}.legend span{display:inline-flex;align-items:center;gap:7px}.legend i{width:14px;height:3px;border-radius:2px;background:var(--c)}.legend .ramp{width:96px;height:6px;border-radius:3px}#cvL{justify-content:center;margin:2px 0 6px}.cap{color:var(--dim);font-size:14px}
-.keys{flex:none;flex-wrap:nowrap}.keys button{padding:0 15px;font-size:15px}
+.keys{flex:none;flex-wrap:nowrap}.keys button{padding:0 15px;font-size:15px}.keys button[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 24%,var(--ground));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 45%,transparent)}
 .foot{font-size:14px;color:var(--dim);margin-top:44px}.msg{padding-top:34px;max-width:60ch}.msg button{margin-top:16px}
 /* from the charger to the battery: as wide as the energy is much */
 .flow .ends{display:flex;justify-content:space-between;gap:16px;color:var(--dim)}.flow .ends span+span{text-align:right}.flow b{display:block;color:var(--ink);font-size:28px;line-height:1.15;font-weight:500;font-stretch:88%;letter-spacing:-.015em}
 .pipe{position:relative;height:104px;margin-top:14px;animation:pour .9s cubic-bezier(.3,.7,.2,1) backwards}.pipe svg{position:absolute;inset:0;width:100%;height:100%}.pipe i{position:absolute;inset:0 0 auto;border-radius:14px;background:linear-gradient(90deg,#14614f,#2bd0a6 60%,#a9f5de)}
 .flow .loss{color:var(--turn);text-align:right;margin-top:6px}#flow{margin-top:10px}#flow+.spec{margin-top:20px}@keyframes pour{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 /* the bar floats above the page, or stands on top beside the car */
-.tabs{position:sticky;z-index:4;bottom:calc(12px + var(--foot));margin:auto auto calc(12px + var(--foot));width:min(420px,calc(100% - 24px));display:grid;grid-template-columns:repeat(4,1fr);padding:5px;border-radius:32px;background:color-mix(in srgb,color-mix(in srgb,#fff 10%,var(--ground)) 72%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:0 12px 34px rgba(0,0,0,.5),inset 0 0 0 1px color-mix(in srgb,#fff 10%,transparent)}
+.tabs{position:sticky;z-index:4;bottom:calc(12px + var(--foot));margin:auto auto calc(12px + var(--foot));width:min(420px,calc(100% - 24px));display:grid;grid-template-columns:repeat(4,1fr);padding:5px;border-radius:32px;background:color-mix(in srgb,color-mix(in srgb,#fff 10%,var(--ground)) 88%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:0 12px 34px rgba(0,0,0,.5),inset 0 0 0 1px color-mix(in srgb,#fff 10%,transparent)}
 .tabs::before{content:"";position:absolute;inset:5px auto 5px 5px;width:calc((100% - 10px)/4);border-radius:27px;background:color-mix(in srgb,var(--tone) 24%,transparent);transform:translateX(calc(var(--at,0)*100%));transition:transform .34s cubic-bezier(.3,1.25,.5,1),background .3s}
-.tabs button:nth-child(1){--tone:var(--turn)}.tabs button:nth-child(2){--tone:var(--tail)}.tabs button:nth-child(3){--tone:var(--port)}.tabs button:nth-child(4){--tone:var(--lamp)}.tabs button svg{color:var(--tone)}
+.tabs button:nth-child(1){--tone:var(--turn)}.tabs button:nth-child(2){--tone:var(--tail)}.tabs button:nth-child(3){--tone:var(--port)}.tabs button:nth-child(4){--tone:var(--lamp)}.tabs button svg{color:var(--tone);opacity:.75}.tabs button[aria-selected=true] svg{opacity:1}
 .tabs button{position:relative;background:none;border-radius:27px;min-height:54px;padding:6px 0 5px;font-size:13px;color:var(--dim);display:grid;justify-items:center;gap:4px;align-content:center}.tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tabs button:hover,.tabs button[aria-selected=true]{color:var(--ink)}.tabs button[aria-selected=true]{font-weight:600}.tabs button:focus-visible{outline-offset:-3px}
 /* phone: away from "now" the car makes room */
-.app:not(.wide):not([data-tab=now]) .cock{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--ground) 55%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
+.app:not(.wide):not([data-tab=now]) .cock{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--ground) 88%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 12px 16px -4px var(--ground)}
+/* the page fades out under the floating bar instead of running past it */
+.app:not(.wide) .tabs{box-shadow:0 12px 34px rgba(0,0,0,.5),0 30px 30px 22px var(--ground),inset 0 0 0 1px color-mix(in srgb,#fff 10%,transparent)}
 .app:not(.wide):not([data-tab=now]) :is(.pick,.car,.read,.head p){display:none}.app:not(.wide):not([data-tab=now]) .head{align-items:center;min-height:calc(60px + var(--top));padding-top:calc(8px + var(--top));padding-bottom:8px}.app:not(.wide):not([data-tab=now]) .head h1{font-size:23px}.app:not(.wide):not([data-tab=now]) .who{align-items:center}.app:not(.wide):not([data-tab=now]) .menu{margin-top:0}
 .app:not(.wide):not([data-tab=now]) .state{display:flex;gap:8px;align-items:baseline}
+/* a narrow phone has no room for name and state side by side: the state gets its own line */
+@container (max-width:480px){.app:not(.wide)[data-tab=now] .head{flex-direction:column;align-items:stretch;gap:4px}.app:not(.wide)[data-tab=now] .state{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;text-align:left}.app:not(.wide)[data-tab=now] .head:has(.menu:not([hidden])) .state{padding-left:44px}}
 /* computer: the car stays, the views scroll beside it */
 .wide{--pad:36px;--ground:#14181b;--tray:#1e2326;--rule:#30363a;background:var(--night)}.wide .page{display:grid;grid-template-columns:minmax(400px,43%) minmax(0,1fr);align-items:start}
 .wide .cock{position:sticky;top:0;height:100vh;display:flex;flex-direction:column}.wide .head{padding-top:30px}.wide .head h1{font-size:44px}.wide .car{flex:none;margin-top:auto}.wide .car.drawn{margin-top:auto}.wide .read{margin-bottom:auto;padding-bottom:30px}.wide .cock{overflow:hidden auto;scrollbar-width:none}.wide .ctl.car-ctl{margin-top:28px}
@@ -267,20 +275,22 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .wide .tabs{top:18px;bottom:auto;width:min(538px,100%);margin:18px auto 14px;grid-template-columns:repeat(4,minmax(0,1fr))}.wide .tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0;font-size:16px}.wide .tabs svg{width:21px;height:21px}
 @container (max-width:500px){.wide .tabs button{display:grid;gap:3px;min-height:52px;font-size:13px}}
 @container (max-width:350px){.sums dd,.flow b{font-size:24px}.sums div:nth-child(even){padding-left:14px}.keys button{padding:0 12px}}
-@container (min-width:640px){.last{grid-template-columns:1fr 1fr}.sums{grid-template-columns:repeat(4,1fr)}.sums div+div{padding-left:18px;border-left:1px solid var(--rule)}.sums dd{font-size:26px}}
+@container (min-width:640px){.last{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.last li{display:grid}.last .row:not(.c){grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}.last .row:not(.c)>svg{grid-row:1/-1;align-self:center;width:104px;height:104px}.last .row:not(.c)>em{grid-column:2;align-self:start;text-align:left;margin-top:6px}.sums{grid-template-columns:repeat(4,1fr)}.sums div+div{padding-left:18px;border-left:1px solid var(--rule)}.sums dd{font-size:26px}}
 .fig{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:16px 18px}.fig p{color:var(--dim);line-height:1.35}.fig b{display:block;font-size:26px;line-height:1.1;font-weight:500;font-stretch:88%;letter-spacing:-.01em;color:var(--ink)}
 /* columns: tap one to read it */
 .read1{color:var(--dim)}.read1 b{font-size:34px;line-height:1.1;font-weight:500;font-stretch:88%;letter-spacing:-.02em;color:var(--ink);margin-right:10px}
 .cols{position:relative;display:flex;align-items:flex-end;gap:clamp(4px,1cqw,12px);height:226px}
-.cols>*{flex:1;max-width:130px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:14px;line-height:1.2}.cols .weak i{opacity:.4}
-.cols button{background:none;padding:0;border-radius:8px;font-weight:400;min-height:0}.cols button i{background:color-mix(in srgb,var(--c) 46%,var(--ground))}.cols button:hover i{background:color-mix(in srgb,var(--c) 70%,var(--ground))}.cols button[aria-pressed=true] i{background:var(--c)}.cols button[aria-pressed=true] span{color:var(--ink);font-weight:600}
+.cols>*{flex:1;max-width:130px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:14px;line-height:1.2}.cols .weak i{opacity:.55;border:1px dashed rgba(243,245,246,.7)}
+.cols button{background:none;padding:0;border-radius:8px;font-weight:400;min-height:0}.cols button i{background:color-mix(in srgb,var(--c) 66%,var(--ground))}.cols button:hover i{background:color-mix(in srgb,var(--c) 80%,var(--ground))}.cols button[aria-pressed=true] i{background:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 35%,transparent)}.cols button[aria-pressed=true] span{color:var(--ink);font-weight:600}
 /* the usual month, as a line across the columns */
 .cols>.avg{position:absolute;left:0;right:0;max-width:none;height:0;display:block;border-top:1px dashed rgba(243,245,246,.5);pointer-events:none}.usual{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px}.usual i{width:18px;border-top:1px dashed rgba(243,245,246,.6)}
 .block>.cols{margin-top:16px}.cols+.note{margin-top:14px}.cols i{display:block;border-radius:7px 7px 3px 3px;margin-top:6px;transition:height .45s cubic-bezier(.3,.8,.3,1),background-color .2s}.cols i+i{margin-top:2px;border-radius:3px}.cols span{color:var(--dim);margin-top:9px;font-size:13px;height:16px;line-height:16px}.cols em{font-weight:600;font-style:normal;font-stretch:85%}
+.cols i[data-s]{display:flex;align-items:center;justify-content:center;font-style:normal}.cols i b{position:relative;z-index:1;padding:1px 0;background:inherit;font-size:11px;line-height:1;font-stretch:85%;color:var(--ground)}.cols i small{font-size:.8em;font-weight:500}.cols{container:cols/inline-size}@container cols (max-width:340px){.cols i b.all small{display:none}}
+.mix{display:flex;gap:18px;margin-top:6px;font-size:15px;color:var(--ink)}.mix span{display:inline-flex;align-items:center;gap:7px}.mix i{width:10px;height:10px;border-radius:3px;background:var(--c)}
 .cols.many{gap:4px}.cols.many>*{font-size:12px}.cols.many span{font-size:12px}
 .op div{padding:14px 0 13px}.op p{display:flex;justify-content:space-between;gap:12px}.op p b:first-child{overflow-wrap:anywhere}.op p b+b{white-space:nowrap}.op small{display:block;color:var(--dim);font-size:14px}.op p small+small{text-align:right;white-space:nowrap}
 .op i{display:block;height:8px;border-radius:4px;margin:9px 0 8px;background:linear-gradient(90deg,color-mix(in srgb,currentColor 45%,var(--tray)),currentColor)}
-.plot{display:block;width:100%;font-size:13px;touch-action:pan-y}.plot text{fill:var(--dim)}.plot .hot{fill:var(--ink);font-weight:600;font-size:15px}
+.plot{display:block;width:100%;font-size:13px;touch-action:pan-y}.plot text{fill:var(--dim)}.plot .hot{fill:var(--ink);font-weight:600;font-size:15px}.panes .plot .hot{paint-order:stroke;stroke:var(--ground);stroke-width:4px}
 dialog{width:min(900px,100vw);max-width:none;max-height:none;height:min(760px,100dvh);margin:auto;padding:0;border:0;border-radius:30px;background:#1a1d20;color:var(--ink);font:400 16px/1.5 "Drive Cockpit Saira",system-ui,sans-serif}dialog::backdrop{background:rgba(3,6,5,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .dlg .note{font-size:14px;margin:0}.dlg{display:flex;flex-direction:column;height:100%;padding:20px 20px calc(22px + env(safe-area-inset-bottom,0px));gap:14px}.dlg header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .dlg .way{flex:1;min-height:0;position:relative;border-radius:20px;overflow:hidden;background:var(--night)}#dlg.fit{height:fit-content;max-height:100dvh}.fit .dlg{height:auto;max-height:100dvh;overflow-y:auto}.fit .way{flex:none;background:none;overflow:visible;border-radius:0}.fit .way:empty{display:none}.fit .plot{margin:0}.way canvas,.way ha-map{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -301,7 +311,7 @@ const ICONS = {
 };
 const CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6.500 6.500 11 11m0-11-11 11"/></svg>';
 // The car from above, nose up, with its own front and rear lights.
-const ABOVE = `<svg viewBox="0 0 92 150" aria-hidden="true"><g fill="var(--rule)">${[[3, 26], [75, 26], [3, 100], [75, 100]].map(([x, y]) => `<rect x="${x}" y="${y}" width="14" height="28" rx="6"/>`).join("")}</g>
+const ABOVE = `<svg viewBox="0 0 92 150" aria-hidden="true"><g fill="#465055">${[[3, 26], [75, 26], [3, 100], [75, 100]].map(([x, y]) => `<rect x="${x}" y="${y}" width="14" height="28" rx="6"/>`).join("")}</g>
   <path d="M46 4C28 4 15 14 13 34L11 122C11 137 26 146 46 146S81 137 81 122L79 34C77 14 64 4 46 4Z" fill="var(--tray)" stroke="var(--beam)" stroke-opacity=".3" stroke-width="1.500"/>
   <path d="M22 50C30 43 62 43 70 50L65 66H27Z" fill="var(--beam)" fill-opacity=".14"/><path d="M27 108H65L67 119C57 126 35 126 25 119Z" fill="var(--beam)" fill-opacity=".1"/><path d="M27 70H65V104H27Z" fill="var(--beam)" fill-opacity=".05"/>
   <path d="M24 14Q30 10 36 9M68 14Q62 10 56 9" stroke="var(--beam)" stroke-width="2.500" stroke-linecap="round" fill="none"/><path d="M22 141H34M58 141H70" stroke="var(--red)" stroke-width="2.500" stroke-linecap="round"/></svg>`;
@@ -318,14 +328,15 @@ const HTML = (t) => `<style>${CSS}</style><div class="app" id="app" data-tab="no
   <div class="read" id="read" hidden>
     <div class="big"><div class="pct"><span id="pc"></span><small>%</small></div><p class="rng"><b id="rg"></b><span id="rg2"></span><em id="warn" hidden>${t.low}</em></p></div>
     <div class="bat" id="bat" role="img"><i id="fill"></i></div>
-    <div class="mine" id="mine" hidden><p><b id="mineC"></b><span id="mineCL"></span></p><p id="mineR"><b></b><span>${t.reach}</span></p></div></div>
+    <div class="mine" id="mine" hidden><p><b id="mineC"></b><span id="mineCL"></span></p><p id="mineR"><b></b><span>${t.reach}</span></p></div>
+    <div class="ctl car-ctl" id="ctl"><button id="show">${t.show}</button><button id="photo" hidden>${t.photo}</button></div></div>
 </header>
 <div class="panes" id="panes">
 <div class="msg" id="msg" hidden><p id="msgt"></p><button id="retry">${t.retry}</button></div>
 <main id="main" hidden>
 <div class="pane" id="p-now" role="tabpanel" aria-labelledby="t-now" tabindex="-1"><p class="note" id="noN" hidden>${t.noData}</p><ul class="last" id="last"></ul><section class="block" id="sNow"><div class="top"><h2 id="sNowT"></h2></div><dl class="sums" id="sums"></dl></section>
   <section class="block" id="sTyres" hidden><div class="top"><h2>${t.tyres}</h2></div><div class="tyres" id="tyres">${WHEELS.map((w) => `<p data-w="${w}"><b></b>${t[w]}</p>`).join("")}${ABOVE}</div></section>
-  <div class="ctl car-ctl" id="ctl"><button id="show">${t.show}</button><button id="photo" hidden>${t.photo}</button></div><dl class="spec" id="nt"></dl></div>
+  <dl class="spec" id="nt"></dl></div>
 <div class="pane" id="p-drive" role="tabpanel" aria-labelledby="t-drive" tabindex="-1" hidden><p class="note" id="noD" hidden>${t.noDrives}</p>
   <section class="block" id="sMap"><p class="huge" id="km"></p><p class="dim" id="kmP"></p><canvas class="trail" id="cv" role="img" aria-label="${t.trackA}" hidden></canvas><p class="legend" id="cvL" hidden><span>${t.rare}</span>${ramp(HEAT.map((c) => `rgb(${c})`))}<span>${t.often}</span></p><dl class="spec" id="facts"></dl></section>
   ${block("lD", t.drivesT, '<ul class="list" id="dl"></ul><button class="more" id="dlM"></button>')}
@@ -506,7 +517,6 @@ class DriveCockpitPanel extends HTMLElement {
     this._wide = wide;
     $("app").classList.toggle("wide", wide);
     if (wide) $("panes").prepend($("tabs")); else $("app").append($("tabs"));
-    if (wide) $("read").append($("ctl")); else $("nt").before($("ctl"));
     this._status();
   }
 
@@ -884,7 +894,7 @@ class DriveCockpitPanel extends HTMLElement {
     $("noC").hidden = !!f.charges;
     $("sMap").hidden = !f.drives;
     if (f.drives) {
-      $("km").textContent = this._len(f.distance);
+      $("km").innerHTML = units(this._len(f.distance));
       $("kmP").textContent = `${t.sinceM(this._date(new Date(`${f.since}T12:00:00Z`), { month: "long", year: "numeric" }))} ${t.inN(this._n(f.drives), this._n(f.hours))}`;
       const facts = [[t.longest, this._len(f.longest)], [t.top, this._speed(f.top_speed)]], up = Math.floor(f.ascent / 8849);
       if (f.ascent) facts.push([t.climbT, len === "mi" ? `${this._n(f.ascent * 3.28084)}\u00a0ft` : `${this._n(f.ascent)}\u00a0m`, up >= 2 ? t.everest(up) : ""]);
@@ -912,7 +922,7 @@ class DriveCockpitPanel extends HTMLElement {
       [t.paid, (m) => m.cost && this._money(m.cost), 2], [t.used, (m) => m.consumption > 0 && `${this._n(m.consumption / this._k)}\u00a0Wh/${len}`, 3],
     ].filter(([, get]) => get(month) || (before && get(before)));
     $("sNowT").textContent = this._sofar(month.month);
-    $("sums").innerHTML = rows.map(([label, get, tone]) => `<div><dt>${label}</dt><dd class="c${tone}">${get(month) || "–"}${before ? `<small>${name(before)}\u00a0${get(before) || "–"}</small>` : ""}</dd></div>`).join("");
+    $("sums").innerHTML = rows.map(([label, get, tone]) => `<div><dt>${label}</dt><dd class="c${tone}">${units(get(month) || "–")}${before ? `<small>${name(before)}\u00a0${get(before) || "–"}</small>` : ""}</dd></div>`).join("");
   }
 
   _running(key) {
@@ -949,10 +959,10 @@ class DriveCockpitPanel extends HTMLElement {
 
   // How much of the energy reaches the battery. The bands are as thick as their share.
   _flow(id, drawn, added) {
-    const t = this._t, kwh = (v) => `${this._n(v, v < 200 ? 1 : 0)}\u00a0kWh`, share = 1 - added / drawn, thick = 60 * (1 - share), lost = Math.max(2.5, 60 * share);
+    const t = this._t, kwh = (v) => `${this._n(v, v < 200 ? 1 : 0)}\u00a0kWh`, share = 1 - added / drawn, thick = 60 * (1 - share), lost = Math.max(2.5, 60 * share), end = 100 - lost;
     return `<div class="flow"><p class="ends"><span><b>${kwh(drawn)}</b>${t.drawn}</span><span><b>${kwh(added)}</b>${t.arrived}</span></p>
       <div class="pipe" aria-hidden="true"><svg viewBox="0 0 1000 104" preserveAspectRatio="none"><defs><linearGradient id="${id}L"><stop offset="0" stop-color="#1b7d65"/><stop offset=".45" stop-color="#8fca78"/><stop offset=".62" stop-color="#ffc24a"/><stop offset="1" stop-color="#ffc24a"/></linearGradient></defs>
-      <path d="M40 ${thick - 14}H470C700 ${thick - 0.5} 720 92 1000 92V${92 + lost}C700 ${92 + lost} 680 ${thick + lost} 470 ${thick + lost}H40Z" fill="url(#${id}L)"/></svg><i style="height:${thick.toFixed(1)}px"></i></div>
+      <path d="M40 ${thick - 14}H470C700 ${thick - 0.5} 720 ${end} 1000 ${end}V${end + lost}C700 ${end + lost} 680 ${thick + lost} 470 ${thick + lost}H40Z" fill="url(#${id}L)"/></svg><i style="height:${thick.toFixed(1)}px"></i></div>
       <p class="loss">${t.lossIs(kwh(drawn - added), this._pct(share))}</p></div>`;
   }
 
@@ -1017,15 +1027,26 @@ class DriveCockpitPanel extends HTMLElement {
     if (!keys.length) return;
     const key = keys.includes(this._keys[id]) ? this._keys[id] : keys[0], max = Math.max(...rows.map((m) => sum(m, key)));
     const shown = rows.find((m) => m.month === this._month[id]) || rows.at(-1);
+    // Charged energy by kind, in whole percent that add up to 100. Losses belong to neither.
+    const share = (m) => { if (key !== "kwh" || !(m.ac || m.dc)) return null; const dc = Math.round((100 * (m.dc || 0)) / ((m.ac || 0) + (m.dc || 0))); return { port: 100 - dc, turn: dc }; };
+    const pct = (v) => `${this._n(v)}${this._lang.startsWith("de") ? "\u00a0" : ""}%`, mix = share(shown);
+    const legend = mix ? `<span class="mix">${[["port", "AC"], ["turn", "DC"]].map(([c, name]) => `<span><i style="--c:var(--${c})"></i>${name} ${pct(mix[c])}</span>`).join("")}</span>` : "";
     const more = key === "kwh" && shown.lost > 0 ? t.lossOf(`${this._n(shown.lost)}\u00a0kWh`) : "";
     // The usual month, from the months that are over, in the measure named above the columns.
     const len = this._units.length, value = { km: (m) => (m.distance || 0) * this._k, wh: (m) => Math.max(0, m.consumption || 0) / this._k, eur: (m) => m.cost || 0, kwh: (m) => (m.ac || 0) + (m.dc || 0) };
     const past = rows.filter((m) => !this._running(m.month)).map(value[key]).filter((v) => v > 0);
     const usual = past.length > 1 ? past.reduce((a, b) => a + b, 0) / past.length : 0;
     const unit = { km: (v) => `${this._n(v)}\u00a0${len}`, wh: (v) => `${this._n(v)}\u00a0Wh/${len}`, eur: (v) => this._money(v), kwh: (v) => `${this._n(v)}\u00a0kWh` };
-    $(`${id}R`).innerHTML = `<b>${say[key](shown)}</b>${[this._sofar(shown.month), more].filter(Boolean).join(", ")}${usual ? `<span class="usual"><i></i>Ø ${unit[key](usual)}</span>` : ""}`;
+    $(`${id}R`).innerHTML = `<b>${say[key](shown)}</b>${[this._sofar(shown.month), more].filter(Boolean).join(", ")}${legend}${usual ? `<span class="usual"><i></i>Ø ${unit[key](usual)}</span>` : ""}`;
     $(`${id}C`).classList.toggle("many", rows.length > 9);
-    $(`${id}C`).innerHTML = rows.map((m) => `<button data-m="${m.month}" aria-pressed="${m === shown}" aria-label="${this._monthName(m.month)}: ${say[key](m)}">${parts[key](m).filter((p) => p[0] > 0).map(([v, c]) => `<i style="height:${v / max * 84}%;--c:var(--${c})"></i>`).join("")}<span>${this._monthName(m.month, "short").replace(".", "")}</span></button>`).join("")
+    $(`${id}C`).innerHTML = rows.map((m) => {
+      const of = share(m), column = parts[key](m).filter((p) => p[0] > 0).map(([v, c]) => {
+        // A part under 15 pixels has no room for its number; the line above names it.
+        const text = of?.[c] != null && (v / max) * 0.84 * 226 >= 15 ? `<b${of[c] > 99 ? ' class="all"' : ""}>${of[c]}<small>%</small></b>` : "";
+        return `<i${text ? " data-s" : ""} style="height:${v / max * 84}%;--c:var(--${c})">${text}</i>`;
+      }).join("");
+      return `<button data-m="${m.month}" aria-pressed="${m === shown}" aria-label="${this._monthName(m.month)}: ${say[key](m)}${of ? `, AC ${pct(of.port)}, DC ${pct(of.turn)}` : ""}">${column}<span>${this._monthName(m.month, "short").replace(".", "")}</span></button>`;
+    }).join("")
       + (usual ? `<div class="avg" style="bottom:calc(25px + ${(usual / max * 0.84 * 226).toFixed(1)}px)"></div>` : "");
     $(`${id}K`).innerHTML = keys.map((k) => `<button data-k="${k}" aria-pressed="${k === key}">${t.keys[k]}</button>`).join("");
     if (id === "mc") $("mcN").textContent = key === "kwh" ? t.monthE : "";
@@ -1040,7 +1061,7 @@ class DriveCockpitPanel extends HTMLElement {
     if (!f.charges) return;
     const priced = places.filter((p) => p.priced > 0).map((p) => ({ ...p, price: p.cost / p.priced }));
     const per = f.cost && !f.unpriced && f.distance ? t.per100(this._money(f.cost / (f.distance * this._k) * 100), this._units.length) : "";
-    $("eur").textContent = f.cost ? this._money(f.cost) : kwh(f.energy);
+    $("eur").innerHTML = units(f.cost ? this._money(f.cost) : kwh(f.energy));
     $("eurP").textContent = (!f.cost ? t.inTotal : drawn > added ? t.inAll(this._n(f.charges), per) : t.forKwh(kwh(f.energy), per)) + (f.unpriced ? `.${t.unpriced(f.unpriced)}` : "");
     if (drawn > added) {
       $("flow").innerHTML = this._flow("all", drawn, added);
@@ -1067,7 +1088,7 @@ class DriveCockpitPanel extends HTMLElement {
     $("noB").hidden = known;
     if (!known) return;
     const months = Math.round(b.days / 30.4), usable = b.efficiency && b.now * b.efficiency, rows = [];
-    $("full").textContent = this._len(b.now);
+    $("full").innerHTML = units(this._len(b.now));
     $("fullP").textContent = b.days >= 60 && b.start ? `${t.rangeFull}, ${t.kept((1 - b.now / b.start) * 100, months)}` : t.rangeFull;
     if (usable) rows.push([t.usable, `${this._n(usable, 1)}\u00a0kWh`], [t.cycles, this._n(f.energy / usable)]);
     if (b.loss >= 0.1) rows.push([t.idle, this._len(b.loss, 1)]);
@@ -1082,9 +1103,9 @@ class DriveCockpitPanel extends HTMLElement {
     if (curve.length >= 8) {
       const mean = smooth(curve, "mean"), top = Math.max(...curve.map((c) => c.best)), step = niceStep(top, 4), ticks = [];
       for (let v = 0; v <= top; v += step) ticks.push([v, this._n(v)]);
-      this._plot($("cu"), [0, 100], [0, Math.max(top * 1.04, ticks.at(-1)[0])], [0, 20, 50, 80].map((v) => [v, `${v} %`]), ticks,
+      this._plot($("cu"), [0, 100], [0, Math.max(top * 1.04, ticks.at(-1)[0])], [0, 20, 50, 80, 100].map((v) => [v, `${v} %`]), ticks,
         [[curve.map((c) => [c.level, c.best]), "beam", 2], [curve.map((c, i) => [c.level, mean[i]]), "turn", 3]],
-        (i) => `${curve[i].level} %: ${this._n(mean[i])} kW, max. ${this._n(curve[i].best)}`);
+        (i) => `${curve[i].level} %: ${this._n(mean[i])} kW, max. ${this._n(curve[i].best)}`, [], "kW");
       $("cu").setAttribute("aria-label", $("curveW").textContent);
     }
     if (weeks.length >= 3) {
@@ -1094,13 +1115,13 @@ class DriveCockpitPanel extends HTMLElement {
       weeks.forEach((w, i) => { const m = w.week.slice(0, 7); if (months.at(-1)?.[2] !== m) months.push([i, this._monthName(m, "short").replace(".", ""), m]); });
       const every = Math.ceil(months.length / 5), u = this._units.length;
       this._plot($("ra"), [0, weeks.length - 1], [from, to], months.filter((_, i) => i % every === 0), ticks, [[y.map((v, i) => [i, v]), "lamp", 3]],
-        (i) => `${this._day(`${weeks[i].week}T12:00:00Z`)}: ${this._n(y[i])} ${u}`, [0, y.length - 1].map((i) => [i, y[i], `${this._n(y[i])} ${u}`]));
+        (i) => `${this._day(`${weeks[i].week}T12:00:00Z`)}: ${this._n(y[i])} ${u}`, [0, y.length - 1].map((i) => [i, y[i], `${this._n(y[i])} ${u}`]), u);
       $("sRangeW").textContent = this._t.battW(this._n(from), `${this._n(to)}\u00a0${u}`);
       $("ra").setAttribute("aria-label", `${$("full").textContent} ${$("fullP").textContent}`);
     }
   }
 
-  _plot(svg, X, Y, xt, yt, lines, say, ends = []) {
+  _plot(svg, X, Y, xt, yt, lines, say, ends = [], unit = "") {
     const w = svg.clientWidth, h = +svg.getAttribute("height"), l = 44, r = 12, t = 26, b = 26;
     if (!w) return;
     const x = (v) => l + (v - X[0]) / (X[1] - X[0]) * (w - l - r), y = (v) => t + (Y[1] - v) / (Y[1] - Y[0]) * (h - t - b);
@@ -1111,11 +1132,11 @@ class DriveCockpitPanel extends HTMLElement {
     const under = Y[0] === 0
       ? lines.slice(-1).map(([p, c]) => `<defs><linearGradient id="${svg.id || "p"}G" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--${c})" stop-opacity=".34"/><stop offset="1" stop-color="var(--${c})" stop-opacity="0"/></linearGradient></defs><path d="M${x(p[0][0]).toFixed(1)} ${h - b}L${at(p)}V${h - b}Z" fill="url(#${svg.id || "p"}G)"/>`).join("")
       : lines.map(([p, c, s]) => stroke(p, c, s + 8, 0.16)).join("");
-    svg.innerHTML = yt.map(([v, s]) => `<line x1="${l}" x2="${w - r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${l - 8}" y="${y(v) + 4}" text-anchor="end">${s}</text>`).join("")
+    svg.innerHTML = (unit ? `<text x="4" y="14">${unit}</text>` : "") + yt.map(([v, s]) => `<line x1="${l}" x2="${w - r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${l - 8}" y="${y(v) + 4}" text-anchor="end">${s}</text>`).join("")
       + xt.map(([v, s]) => `<text x="${Math.min(x(v), w - 24)}" y="${h - 6}" text-anchor="middle">${s}</text>`).join("")
       + under
       + lines.map(([p, c, s]) => stroke(p, c, s)).join("")
-      + ends.map(([i, v, s], j) => `<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="var(--lamp)"/><text class="hot" x="${x(i) + (j ? 4 : 0)}" y="${y(v) + (j && ends[1][1] < ends[0][1] ? 24 : -12)}" text-anchor="${j ? "end" : "start"}">${s}</text>`).join("");
+      + ends.map(([i, v, s], j) => `<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="var(--lamp)" stroke="var(--ground)" stroke-width="2"/><text class="hot" x="${x(i) + (j ? 4 : 0)}" y="${y(v) + (j && ends[1][1] < ends[0][1] ? 24 : -12)}" text-anchor="${j ? "end" : "start"}">${s}</text>`).join("");
     svg._probe = { x, y, lines, say, w, t, bottom: h - b };
   }
 
@@ -1245,7 +1266,7 @@ class DriveCockpitPanel extends HTMLElement {
         const lines = usual ? [[usual, "beam", 2], [bySoc, "turn", 3]] : [[bySoc, charge.dc ? "turn" : "port", 3]];
         const X = [bySoc[0][0], bySoc.at(-1)[0]], y = power(Math.max(...lines.flatMap(([d]) => d.map((q) => q[1])))), step = niceStep(X[1] - X[0], 5), x = [];
         for (let v = Math.ceil(X[0] / step) * step; v <= X[1]; v += step) x.push([v, `${v}\u00a0%`]);
-        this._plot(svg, X, [0, y.at(-1)[0]], x, y, lines, (i) => `${bySoc[i][0]}\u00a0%: ${kw(bySoc[i][1])}`);
+        this._plot(svg, X, [0, y.at(-1)[0]], x, y, lines, (i) => `${bySoc[i][0]}\u00a0%: ${kw(bySoc[i][1])}`, [], "kW");
       },
       time: () => {
         // As many labels as fit beside each other.
@@ -1253,7 +1274,7 @@ class DriveCockpitPanel extends HTMLElement {
         const step = [1, 2, 5, 10, 15, 30, 60, 120, 240, 480, 1440].find((s) => end / s <= room) || Math.ceil(end / room), hours = step >= 60;
         for (let v = 0; v <= end; v += step) x.push([v, hours ? `${this._n(v / 60)}\u00a0h` : `${v}\u00a0min`]);
         this._plot(svg, [0, end], [0, y.at(-1)[0]], x, y, [[points.map((p) => [p.seconds / 60, p.power]), charge.dc ? "turn" : "port", 3]],
-          (i) => `${this._dur(Math.round(points[i].seconds / 60))}: ${kw(points[i].power)}, ${points[i].level}\u00a0%`);
+          (i) => `${this._dur(Math.round(points[i].seconds / 60))}: ${kw(points[i].power)}, ${points[i].level}\u00a0%`, [], "kW");
       },
     };
     const names = [["soc", t.bySoc], ["time", t.byTime]];
