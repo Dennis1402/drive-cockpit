@@ -260,6 +260,8 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .app:not(.wide):not([data-tab=now]) .cock{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--ground) 55%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
 .app:not(.wide):not([data-tab=now]) :is(.pick,.car,.read,.head p){display:none}.app:not(.wide):not([data-tab=now]) .head{align-items:center;min-height:calc(60px + var(--top));padding-top:calc(8px + var(--top));padding-bottom:8px}.app:not(.wide):not([data-tab=now]) .head h1{font-size:23px}.app:not(.wide):not([data-tab=now]) .who{align-items:center}.app:not(.wide):not([data-tab=now]) .menu{margin-top:0}
 .app:not(.wide):not([data-tab=now]) .state{display:flex;gap:8px;align-items:baseline}
+/* a narrow phone has no room for name and state side by side: the state gets its own line */
+@container (max-width:480px){.app:not(.wide)[data-tab=now] .head{flex-direction:column;align-items:stretch;gap:4px}.app:not(.wide)[data-tab=now] .state{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;text-align:left}.app:not(.wide)[data-tab=now] .head:has(.menu:not([hidden])) .state{padding-left:44px}}
 /* computer: the car stays, the views scroll beside it */
 .wide{--pad:36px;--ground:#14181b;--tray:#1e2326;--rule:#30363a;background:var(--night)}.wide .page{display:grid;grid-template-columns:minmax(400px,43%) minmax(0,1fr);align-items:start}
 .wide .cock{position:sticky;top:0;height:100vh;display:flex;flex-direction:column}.wide .head{padding-top:30px}.wide .head h1{font-size:44px}.wide .car{flex:none;margin-top:auto}.wide .car.drawn{margin-top:auto}.wide .read{margin-bottom:auto;padding-bottom:30px}.wide .cock{overflow:hidden auto;scrollbar-width:none}.wide .ctl.car-ctl{margin-top:28px}
@@ -267,7 +269,7 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .wide .tabs{top:18px;bottom:auto;width:min(538px,100%);margin:18px auto 14px;grid-template-columns:repeat(4,minmax(0,1fr))}.wide .tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0;font-size:16px}.wide .tabs svg{width:21px;height:21px}
 @container (max-width:500px){.wide .tabs button{display:grid;gap:3px;min-height:52px;font-size:13px}}
 @container (max-width:350px){.sums dd,.flow b{font-size:24px}.sums div:nth-child(even){padding-left:14px}.keys button{padding:0 12px}}
-@container (min-width:640px){.last{grid-template-columns:1fr 1fr}.sums{grid-template-columns:repeat(4,1fr)}.sums div+div{padding-left:18px;border-left:1px solid var(--rule)}.sums dd{font-size:26px}}
+@container (min-width:640px){.last{grid-template-columns:1fr 1fr}.last li{display:grid}.last .row:not(.c){grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}.last .row:not(.c)>svg{grid-row:1/-1;align-self:center;width:104px;height:104px}.last .row:not(.c)>em{grid-column:2;align-self:end;text-align:left}.sums{grid-template-columns:repeat(4,1fr)}.sums div+div{padding-left:18px;border-left:1px solid var(--rule)}.sums dd{font-size:26px}}
 .fig{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:16px 18px}.fig p{color:var(--dim);line-height:1.35}.fig b{display:block;font-size:26px;line-height:1.1;font-weight:500;font-stretch:88%;letter-spacing:-.01em;color:var(--ink)}
 /* columns: tap one to read it */
 .read1{color:var(--dim)}.read1 b{font-size:34px;line-height:1.1;font-weight:500;font-stretch:88%;letter-spacing:-.02em;color:var(--ink);margin-right:10px}
