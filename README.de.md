@@ -89,6 +89,11 @@ hochgeladenes Foto hat Vorrang, diese Dateien werden nie verändert.
 
 - Der Verbrauch ist die übliche Schätzung aus verlorener Reichweite und dem
   Effizienzwert des Autos.
+- Die Monatsansicht zeigt deinen üblichen Verbrauch auch mit Ladeverlust sowie mit
+  Ladeverlust und Standverbrauch: alles, was aus dem Lader kam, geteilt durch alle
+  Kilometer der abgeschlossenen Monate. Der letzte Wert erscheint ab 3.000
+  aufgezeichneten Kilometern. Was eine Wallbox oder Leitung vor dem Auto verliert, ist
+  nicht enthalten.
 - Die Reststrecke mit deinem eigenen Schnitt rechnet bis 0 %. Der Schnitt enthält alle
   Jahreszeiten, im Winter kommst du also vermutlich weniger weit. Sie erscheint ab
   100 aufgezeichneten Kilometern.
