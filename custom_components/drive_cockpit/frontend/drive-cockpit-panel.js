@@ -33,6 +33,7 @@ const TEXT = {
     flowW: "Beim Laden wird ein Teil des Stroms zu Wärme. Wie viel aus der Säule kam, errechnet TeslaMate aus den Werten des Autos. Deine Rechnung kann leicht davon abweichen.", flowX: " Ladungen ohne brauchbaren Wert zählen hier nicht mit.",
     slowLoss: "Verlust beim langsamen Laden", fastLoss: "Verlust am Schnelllader", perKwh: "pro kWh",
     monthW: "Ohne Verluste beim Stehen und Laden.", monthE: "Grün ist AC (langsames Laden), Gelb DC (Schnelllader), Grau der Verlust. Die Prozente sind Anteile an der geladenen Energie.",
+    withLoss: (v) => `≈\u00a0${v} mit Ladeverlust`,
     per100: (c, u) => `${c} pro 100 ${u}`,
     unpriced: (n) => ` ${n === 1 ? "Eine Ladung hat" : `${n} Ladungen haben`} in TeslaMate noch keinen Preis.`,
     priceT: "Preis pro kWh", priceW: "Gerechnet mit dem Strom aus der Säule, also mit dem, was du bezahlst. Fehlt dieser Wert, zählt die Energie im Akku.", noPrice: "ohne Preis", inCharges: (e, n) => `${e} in ${n} ${n === 1 ? "Ladung" : "Ladungen"}`,
@@ -92,6 +93,7 @@ const TEXT = {
     flowW: "Charging turns some of the energy into heat. TeslaMate works out how much came from the charger from what the car reports. Your bill may differ slightly.", flowX: " Charges without a usable value are not counted here.",
     slowLoss: "Lost when charging slowly", fastLoss: "Lost at fast chargers", perKwh: "per kWh",
     monthW: "Without losses while parked or charging.", monthE: "Green is AC (slow charging), yellow DC (fast charging), grey is lost. The percentages are shares of the energy charged.",
+    withLoss: (v) => `≈\u00a0${v} with charging loss`,
     per100: (c, u) => `${c} per 100 ${u}`,
     unpriced: (n) => ` ${n === 1 ? "One charge has" : `${n} charges have`} no price in TeslaMate yet.`,
     priceT: "Price per kWh", priceW: "Based on the energy from the charger, which is what you pay for. If that value is missing, the energy in the battery counts.", noPrice: "no price", inCharges: (e, n) => `${e} in ${n} ${n === 1 ? "charge" : "charges"}`,
@@ -196,8 +198,8 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .pin::after{content:"";position:absolute;left:-1.5px;width:4px;height:4px;border-radius:50%;background:rgba(238,243,239,.9)}.pin.up::after{bottom:calc(100% + var(--l,4cqw) - 2px)}.pin.dn::after{top:calc(100% + var(--l,4cqw) - 2px)}.pin.flip::after{left:auto;right:-1.5px}
 .pin.tip{--l:4cqw}.pin.tip.up{transform:translateY(var(--l))}.pin.tip.dn{transform:translateY(calc(-100% - var(--l)))}
 .pin.flip{padding:0 8px 0 0;text-align:right}.pin.flip::before{left:auto;right:0}.pin.tip.flip.up{transform:translate(-100%,var(--l))}.pin.tip.flip.dn{transform:translate(-100%,calc(-100% - var(--l)))}
-.read{position:relative;z-index:3;margin-top:calc(-1*min(10cqw,var(--cap)*.09));padding:0 var(--pad) 28px}.drawn+.read{margin-top:22px}.car-ctl{margin-top:18px}.car-ctl button{font-size:15px}
-@media (max-height:520px){.app:not(.wide) .pct{font-size:72px}.app:not(.wide) .bat{margin-top:14px}.app:not(.wide) .mine{margin-top:12px}.app:not(.wide) .mine b{font-size:19px}.app:not(.wide) .read{padding-bottom:24px}}
+.read{position:relative;z-index:3;margin-top:calc(-1*min(7cqw,var(--cap)*.065));padding:0 var(--pad) 28px}.drawn+.read{margin-top:22px}.car-ctl{margin-top:18px}.car-ctl button{font-size:15px}
+@media (max-height:520px){.app:not(.wide) .pct{font-size:44px}.app:not(.wide) .capsule{height:76px}.app:not(.wide) .mine{margin-top:12px}.app:not(.wide) .mine b{font-size:19px}.app:not(.wide) .read{padding-bottom:24px}}
 /* phone held sideways: the car and its battery sit side by side */
 @media (max-height:520px) and (min-width:560px){
 .app:not(.wide)[data-tab=now] .cock{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;--cap:calc(100svh - 166px)}
@@ -207,19 +209,27 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .app:not(.wide)[data-tab=now] .read{grid-area:3/2/4/3;align-self:center;margin-top:0;padding:0 var(--pad) 0 8px}
 }
 .rng em{display:block;font-style:normal;font-weight:600;color:var(--tail)}.read.low .pct{color:var(--tail)}.read.low .pct small{color:inherit}
-.big{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.pct,.huge{font-weight:500;font-stretch:82%;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.pct{font-size:108px;line-height:.78}.pct small{font-size:.4em;font-weight:400;margin-left:.08em;letter-spacing:0;color:var(--dim)}
-.rng{text-align:right;color:var(--dim);line-height:1.3}.rng b{display:block;font-size:28px;line-height:1.1;color:var(--ink)}.bare .big,.bare .bat{display:none}
-/* the battery is a strip of light, as on the car itself */
-.bat{position:relative;height:10px;margin-top:24px;border-radius:5px;background:rgba(213,230,238,.13)}
-.bat i{position:absolute;inset:0 auto 0 0;width:0;border-radius:5px;background:linear-gradient(90deg,#1f5fae,#6cc2ff 60%,#f1faff);box-shadow:0 0 34px 3px rgba(98,189,255,.5),0 0 6px rgba(255,255,255,.5);transition:width .8s}
-.bat.low i{background:linear-gradient(90deg,rgba(255,75,56,.4),#ff7a68);box-shadow:0 0 22px 1px rgba(255,75,56,.6)}
-.charging .bat i{background:linear-gradient(90deg,#12614f,#2bd0a6 60%,#d6fff3);box-shadow:0 0 34px 3px rgba(43,208,166,.5);overflow:hidden}
-.charging .bat i::after{content:"";position:absolute;inset:0;width:34%;background:linear-gradient(90deg,transparent,#fff,transparent);animation:run 2.2s linear infinite}@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+.pct,.huge{font-weight:500;font-stretch:82%;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.pct{font-size:56px;line-height:1}.pct small{font-size:.4em;font-weight:400;margin-left:.08em;letter-spacing:0;color:var(--dim)}
+.rng{color:var(--dim);line-height:1.2;font-size:14px}.rng b{display:block;font-size:28px;line-height:1.1;color:var(--ink)}.bare .capsule{display:none}
+/* the battery is one capsule: the level fills it, percentage and range stand inside. The words are there twice,
+   light on the dark ground and dark where the fill is under them, and both copies are cut at the same edge. */
+.capsule{--level:0%;position:relative;height:96px;border-radius:28px;overflow:hidden;background:rgba(213,230,238,.09)}
+.capsule>i{position:absolute;inset:0 auto 0 0;width:var(--level);background:linear-gradient(90deg,#3d8fe0,#9bd6ff);overflow:hidden;transition:width .8s}
+.capsule>div{position:absolute;inset:0;display:flex;align-items:center;gap:18px;padding:0 24px;white-space:nowrap}
+.capsule>.ink{color:var(--ground);clip-path:inset(0 calc(100% - var(--level)) 0 0);transition:clip-path .8s}
+.capsule>.ink :is(.pct,.pct small,.rng,.rng b,.rng em){color:inherit}
+@container (max-width:360px){.capsule>div{gap:12px;padding:0 18px}.capsule .pct{font-size:48px}}
+/* nearly empty, the edge of the fill would cut the number in two: a tint of red instead, under words of one colour */
+.read.low .capsule>i{background:rgba(255,87,66,.25)}.read.low .capsule>.ink{display:none}.read.low .capsule .rng em{color:#ffa094}
+.charging .capsule>i{background:linear-gradient(90deg,#1c9c7c,#8af2d3)}
+.charging .capsule>i::after{content:"";position:absolute;inset:0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:run 2.2s linear infinite}@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
 /* what the car needs over all drives, and how far the battery gets with that */
 .mine{display:flex;justify-content:space-between;gap:16px;margin-top:18px;color:var(--dim);font-size:14px;line-height:1.3}.mine p+p{text-align:right}.mine span{display:block;text-wrap:balance}.mine b{display:block;color:var(--ink);font-size:22px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}
-/* away from "now" on a phone, the strip goes along under the name */
-.mini{display:none}.app:not(.wide):not([data-tab=now]) .mini{display:block;position:absolute;left:var(--pad);right:var(--pad);bottom:0;height:3px;border-radius:2px;background:rgba(213,230,238,.13)}.mini i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#1f5fae,#6cc2ff 60%,#f1faff);box-shadow:0 0 10px rgba(98,189,255,.6)}.mini.low i{background:#ff7a68}.charging .mini i{background:linear-gradient(90deg,#12614f,#2bd0a6 60%,#d6fff3)}
+/* away from "now" on a phone, the header carries the capsule in small */
+.state .chip{--level:0%;position:relative;display:inline-block;width:66px;height:26px;border-radius:9px;overflow:hidden;background:rgba(213,230,238,.14);vertical-align:middle;font-size:15px;line-height:26px;text-align:center}
+.chip>i{position:absolute;inset:0 auto 0 0;width:var(--level);background:linear-gradient(90deg,#3d8fe0,#9bd6ff)}
+.state .chip>span{position:absolute;inset:0;color:var(--ink)}.state .chip>span+span{color:var(--ground);clip-path:inset(0 calc(100% - var(--level)) 0 0)}
+.chip.low>i{background:linear-gradient(90deg,#e2503f,#ff8a78)}.charging .chip>i{background:linear-gradient(90deg,#1c9c7c,#8af2d3)}
 /* the views */
 .panes{container-type:inline-size;position:relative;padding:0 var(--pad) 30px}.pane{display:grid;grid-template-columns:minmax(0,1fr);gap:42px;padding-top:28px}#p-now{padding-top:0}.wide #p-now{padding-top:28px}.pane:focus{outline:0}
 .pane:not([hidden]){animation:show .24s ease-out}@keyframes show{from{opacity:0;transform:translateY(6px)}}
@@ -264,6 +274,8 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .app:not(.wide):not([data-tab=now]) .cock{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--ground) 88%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 12px 16px -4px var(--ground)}
 /* the page fades out under the floating bar instead of running past it */
 .app:not(.wide) .tabs{box-shadow:0 12px 34px rgba(0,0,0,.5),0 30px 30px 22px var(--ground),inset 0 0 0 1px color-mix(in srgb,#fff 10%,transparent)}
+/* that shadow is too soft at the screen edge: under the lower half of the bar the ground closes for good */
+.floor{order:1;position:sticky;bottom:0;z-index:3;height:calc(var(--foot) + 44px);margin-top:calc(-44px - var(--foot));background:linear-gradient(#0000,var(--ground) 32px);pointer-events:none}.wide .floor{display:none}
 .app:not(.wide):not([data-tab=now]) :is(.pick,.car,.read,.head p){display:none}.app:not(.wide):not([data-tab=now]) .head{align-items:center;min-height:calc(60px + var(--top));padding-top:calc(8px + var(--top));padding-bottom:8px}.app:not(.wide):not([data-tab=now]) .head h1{font-size:23px}.app:not(.wide):not([data-tab=now]) .who{align-items:center}.app:not(.wide):not([data-tab=now]) .menu{margin-top:0}
 .app:not(.wide):not([data-tab=now]) .state{display:flex;gap:8px;align-items:baseline}
 /* a narrow phone has no room for name and state side by side: the state gets its own line */
@@ -283,7 +295,7 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .cols>*{flex:1;max-width:130px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:14px;line-height:1.2}.cols .weak i{opacity:.55;border:1px dashed rgba(243,245,246,.7)}
 .cols button{background:none;padding:0;border-radius:8px;font-weight:400;min-height:0}.cols button i{background:color-mix(in srgb,var(--c) 66%,var(--ground))}.cols button:hover i{background:color-mix(in srgb,var(--c) 80%,var(--ground))}.cols button[aria-pressed=true] i{background:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 35%,transparent)}.cols button[aria-pressed=true] span{color:var(--ink);font-weight:600}
 /* the usual month, as a line across the columns */
-.cols>.avg{position:absolute;left:0;right:0;max-width:none;height:0;display:block;border-top:1px dashed rgba(243,245,246,.5);pointer-events:none}.usual{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px}.usual i{width:18px;border-top:1px dashed rgba(243,245,246,.6)}
+.cols>.avg{position:absolute;left:0;right:0;max-width:none;height:0;display:block;border-top:1px dashed rgba(243,245,246,.5);pointer-events:none}.usual{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px}.usual i{width:18px;border-top:1px dashed rgba(243,245,246,.6)}.usual.wall{margin-top:0}.usual.wall i{visibility:hidden}
 .block>.cols{margin-top:16px}.cols+.note{margin-top:14px}.cols i{display:block;border-radius:7px 7px 3px 3px;margin-top:6px;transition:height .45s cubic-bezier(.3,.8,.3,1),background-color .2s}.cols i+i{margin-top:2px;border-radius:3px}.cols span{color:var(--dim);margin-top:9px;font-size:13px;height:16px;line-height:16px}.cols em{font-weight:600;font-style:normal;font-stretch:85%}
 .cols i[data-s]{display:flex;align-items:center;justify-content:center;font-style:normal}.cols i b{position:relative;z-index:1;padding:1px 0;background:inherit;font-size:11px;line-height:1;font-stretch:85%;color:var(--ground)}.cols i small{font-size:.8em;font-weight:500}.cols{container:cols/inline-size}@container cols (max-width:340px){.cols i b.all small{display:none}}
 .mix{display:flex;gap:18px;margin-top:6px;font-size:15px;color:var(--ink)}.mix span{display:inline-flex;align-items:center;gap:7px}.mix i{width:10px;height:10px;border-radius:3px;background:var(--c)}
@@ -322,12 +334,13 @@ const block = (id, title, body, why = "", keys = "") => `<section class="block" 
 const HTML = (t) => `<style>${CSS}</style><div class="app" id="app" data-tab="now"><div class="page">
 <header class="cock" id="hero">
   <div class="head"><div class="who"><button class="menu" id="menu" aria-label="${t.menu}" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div><h1 id="name">&nbsp;</h1><p id="model"></p></div></div>
-    <div class="state" aria-live="polite"><strong id="st"></strong><span id="st2"></span></div><div class="mini" id="mini" aria-hidden="true" hidden><i></i></div></div>
+    <div class="state" aria-live="polite"><strong id="st"></strong><span id="st2"></span></div></div>
   <div class="pick seg" id="cars" hidden></div>
   <div class="car" id="car" role="img" aria-label="${t.car}"></div>
   <div class="read" id="read" hidden>
-    <div class="big"><div class="pct"><span id="pc"></span><small>%</small></div><p class="rng"><b id="rg"></b><span id="rg2"></span><em id="warn" hidden>${t.low}</em></p></div>
-    <div class="bat" id="bat" role="img"><i id="fill"></i></div>
+    <div class="capsule" id="bat" role="group"><i id="fill" aria-hidden="true"></i>
+      <div id="light"><div class="pct"><span id="pc"></span><small>%</small></div><p class="rng"><b id="rg"></b><span id="rg2"></span><em id="warn" hidden>${t.low}</em></p></div>
+      <div class="ink" id="ink" aria-hidden="true"></div></div>
     <div class="mine" id="mine" hidden><p><b id="mineC"></b><span id="mineCL"></span></p><p id="mineR"><b></b><span>${t.reach}</span></p></div>
     <div class="ctl car-ctl" id="ctl"><button id="show">${t.show}</button><button id="photo" hidden>${t.photo}</button></div></div>
 </header>
@@ -355,7 +368,7 @@ const HTML = (t) => `<style>${CSS}</style><div class="app" id="app" data-tab="no
   <dl class="spec" id="battF"></dl></div>
 </main>
 <p class="foot">${t.foot}</p></div></div>
-<nav class="tabs" id="tabs" role="tablist" aria-label="${t.views}">${Object.keys(t.tabs).map((k) => `<button role="tab" id="t-${k}" data-tab="${k}" aria-controls="p-${k}" aria-selected="${k === "now"}" tabindex="${k === "now" ? 0 : -1}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${t.tabs[k]}</button>`).join("")}</nav></div>
+<nav class="tabs" id="tabs" role="tablist" aria-label="${t.views}">${Object.keys(t.tabs).map((k) => `<button role="tab" id="t-${k}" data-tab="${k}" aria-controls="p-${k}" aria-selected="${k === "now"}" tabindex="${k === "now" ? 0 : -1}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${t.tabs[k]}</button>`).join("")}</nav><div class="floor" aria-hidden="true"></div></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="dlg"><header><div><h3 id="dt"></h3><p class="note" id="ds" style="margin:2px 0 0"></p></div><button class="x" id="dc" aria-label="${t.close}">${CROSS}</button></header><div class="seg" id="view" hidden></div><div class="way" id="way"></div><p class="legend" id="spl" hidden></p><p class="note" id="dn"></p><div id="fl" hidden></div><div class="fig" id="df" hidden></div></div></dialog>
 <dialog id="ed" aria-labelledby="et"><div class="dlg edit"><header><h3 id="et">${t.photoT}</h3><button class="x" id="ec" aria-label="${t.close}">${CROSS}</button></header><div id="eb" style="display:contents"></div><p class="note" id="ex" role="alert" hidden></p></div>
 <input type="file" id="ef" accept="image/*" hidden></dialog>`;
@@ -561,7 +574,7 @@ class DriveCockpitPanel extends HTMLElement {
     this._rows = { dl: 6, cl: 6 };
     this._month = {};
     $("st").textContent = $("st2").textContent = $("st").dataset.state = "";
-    $("cvL").hidden = $("sTyres").hidden = $("mini").hidden = true;
+    $("cvL").hidden = $("sTyres").hidden = true;
     this._live = this._stats = null;
     $("nt").textContent = $("last").textContent = "";
     this._statsAt = 0;
@@ -645,8 +658,13 @@ class DriveCockpitPanel extends HTMLElement {
     const v = this._live, t = this._t, small = !this._wide && this._tab !== "now";
     if (!v) return;
     const state = v.state === "lost" ? t.lost : t.states[v.state] || v.state;
-    this._$("st").dataset.state = small && v.battery != null ? "" : v.state;
-    this._$("st").textContent = small && v.battery != null ? `${v.battery}\u00a0%` : state;
+    const level = small && v.battery != null, st = this._$("st");
+    st.dataset.state = level ? "" : v.state;
+    if (level) {
+      // The capsule in small, its words twice like the large one.
+      const words = `${Number(v.battery)}\u00a0%`, low = v.battery < 15 ? " low" : "";
+      st.innerHTML = `<span class="chip${low}" style="--level:${Number(v.battery)}%"><i></i><span>${words}</span><span aria-hidden="true">${words}</span></span>`;
+    } else st.textContent = state;
     this._$("st2").textContent = small && v.battery != null ? (v.range == null ? state : this._len(v.range))
       : v.state === "driving" && v.speed != null ? this._speed(v.speed)
         : v.state === "charging" && v.power != null ? `${this._n(v.power)} kW` : v.date ? t.seen(this._ago(v.date)) : "";
@@ -662,18 +680,17 @@ class DriveCockpitPanel extends HTMLElement {
     const low = v.battery != null && v.battery < 15 && v.state !== "charging";
     $("read").classList.toggle("low", low);
     $("warn").hidden = !low;
-    $("mini").hidden = v.battery == null;
-    $("mini").classList.toggle("low", low);
-    $("mini").firstElementChild.style.width = `${v.battery ?? 0}%`;
     this._mine();
     if (v.battery == null) return;
     $("pc").textContent = v.battery;
-    $("fill").style.width = `${v.battery}%`;
-    $("bat").classList.toggle("low", v.battery < 15);
+    $("bat").style.setProperty("--level", `${v.battery}%`);
     $("bat").setAttribute("aria-label", t.battery(v.battery));
     const added = v.state === "charging" && v.added != null;
     $("rg").textContent = v.range == null ? "" : this._len(v.range);
     $("rg2").textContent = v.range == null ? "" : added ? `+${this._n(v.added, 1)} kWh ${t.added}` : t.range;
+    // The same words again in dark, seen where the fill lies under them.
+    $("ink").replaceChildren(...[...$("light").children].map((e) => e.cloneNode(true)));
+    for (const e of $("ink").querySelectorAll("[id]")) e.removeAttribute("id");
 
     const values = {};
     if (v.inside != null) values.inside = this._temp(v.inside, 1);
@@ -1032,12 +1049,17 @@ class DriveCockpitPanel extends HTMLElement {
     const pct = (v) => `${this._n(v)}${this._lang.startsWith("de") ? "\u00a0" : ""}%`, mix = share(shown);
     const legend = mix ? `<span class="mix">${[["port", "AC"], ["turn", "DC"]].map(([c, name]) => `<span><i style="--c:var(--${c})"></i>${name} ${pct(mix[c])}</span>`).join("")}</span>` : "";
     const more = key === "kwh" && shown.lost > 0 ? t.lossOf(`${this._n(shown.lost)}\u00a0kWh`) : "";
-    // The usual month, from the months that are over, in the measure named above the columns.
+    // The usual month, from the months that are over, in the measure named above the columns. Consumption is a
+    // ratio: all their energy over all the kilometres it was measured on, not the mean of the columns.
     const len = this._units.length, value = { km: (m) => (m.distance || 0) * this._k, wh: (m) => Math.max(0, m.consumption || 0) / this._k, eur: (m) => m.cost || 0, kwh: (m) => (m.ac || 0) + (m.dc || 0) };
-    const past = rows.filter((m) => !this._running(m.month)).map(value[key]).filter((v) => v > 0);
-    const usual = past.length > 1 ? past.reduce((a, b) => a + b, 0) / past.length : 0;
+    const past = rows.filter((m) => !this._running(m.month) && value[key](m) > 0), weight = key === "wh" ? (m) => m.counted : () => 1;
+    const total = (of) => past.reduce((a, m) => a + of(m), 0);
+    const usual = past.length > 1 ? total((m) => value[key](m) * weight(m)) / total(weight) : 0;
+    // The same as it left the wall, with the charging loss of the picture under "Laden".
+    const { slow, fast } = this._stats.flow, drawn = slow.drawn + fast.drawn, added = slow.added + fast.added;
+    const wall = key === "wh" && added > 0 && drawn > added ? (usual * drawn) / added : 0;
     const unit = { km: (v) => `${this._n(v)}\u00a0${len}`, wh: (v) => `${this._n(v)}\u00a0Wh/${len}`, eur: (v) => this._money(v), kwh: (v) => `${this._n(v)}\u00a0kWh` };
-    $(`${id}R`).innerHTML = `<b>${say[key](shown)}</b>${[this._sofar(shown.month), more].filter(Boolean).join(", ")}${legend}${usual ? `<span class="usual"><i></i>Ø ${unit[key](usual)}</span>` : ""}`;
+    $(`${id}R`).innerHTML = `<b>${say[key](shown)}</b>${[this._sofar(shown.month), more].filter(Boolean).join(", ")}${legend}${usual ? `<span class="usual"><i></i>Ø ${unit[key](usual)}</span>` : ""}${wall ? `<span class="usual wall"><i></i>${t.withLoss(unit.wh(wall))}</span>` : ""}`;
     $(`${id}C`).classList.toggle("many", rows.length > 9);
     $(`${id}C`).innerHTML = rows.map((m) => {
       const of = share(m), column = parts[key](m).filter((p) => p[0] > 0).map(([v, c]) => {
