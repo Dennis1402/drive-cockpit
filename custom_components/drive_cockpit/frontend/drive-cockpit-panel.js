@@ -33,6 +33,7 @@ const TEXT = {
     flowW: "Beim Laden wird ein Teil des Stroms zu Wärme. Wie viel aus der Säule kam, errechnet TeslaMate aus den Werten des Autos. Deine Rechnung kann leicht davon abweichen.", flowX: " Ladungen ohne brauchbaren Wert zählen hier nicht mit.",
     slowLoss: "Verlust beim langsamen Laden", fastLoss: "Verlust am Schnelllader", perKwh: "pro kWh",
     monthW: "Ohne Verluste beim Stehen und Laden.", monthE: "Grün ist AC (langsames Laden), Gelb DC (Schnelllader), Grau der Verlust. Die Prozente sind Anteile an der geladenen Energie.",
+    withLoss: (v) => `≈\u00a0${v} mit Ladeverlust`,
     per100: (c, u) => `${c} pro 100 ${u}`,
     unpriced: (n) => ` ${n === 1 ? "Eine Ladung hat" : `${n} Ladungen haben`} in TeslaMate noch keinen Preis.`,
     priceT: "Preis pro kWh", priceW: "Gerechnet mit dem Strom aus der Säule, also mit dem, was du bezahlst. Fehlt dieser Wert, zählt die Energie im Akku.", noPrice: "ohne Preis", inCharges: (e, n) => `${e} in ${n} ${n === 1 ? "Ladung" : "Ladungen"}`,
@@ -92,6 +93,7 @@ const TEXT = {
     flowW: "Charging turns some of the energy into heat. TeslaMate works out how much came from the charger from what the car reports. Your bill may differ slightly.", flowX: " Charges without a usable value are not counted here.",
     slowLoss: "Lost when charging slowly", fastLoss: "Lost at fast chargers", perKwh: "per kWh",
     monthW: "Without losses while parked or charging.", monthE: "Green is AC (slow charging), yellow DC (fast charging), grey is lost. The percentages are shares of the energy charged.",
+    withLoss: (v) => `≈\u00a0${v} with charging loss`,
     per100: (c, u) => `${c} per 100 ${u}`,
     unpriced: (n) => ` ${n === 1 ? "One charge has" : `${n} charges have`} no price in TeslaMate yet.`,
     priceT: "Price per kWh", priceW: "Based on the energy from the charger, which is what you pay for. If that value is missing, the energy in the battery counts.", noPrice: "no price", inCharges: (e, n) => `${e} in ${n} ${n === 1 ? "charge" : "charges"}`,
@@ -264,6 +266,8 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .app:not(.wide):not([data-tab=now]) .cock{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--ground) 88%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 12px 16px -4px var(--ground)}
 /* the page fades out under the floating bar instead of running past it */
 .app:not(.wide) .tabs{box-shadow:0 12px 34px rgba(0,0,0,.5),0 30px 30px 22px var(--ground),inset 0 0 0 1px color-mix(in srgb,#fff 10%,transparent)}
+/* that shadow is too soft at the screen edge: under the lower half of the bar the ground closes for good */
+.floor{order:1;position:sticky;bottom:0;z-index:3;height:calc(var(--foot) + 44px);margin-top:calc(-44px - var(--foot));background:linear-gradient(#0000,var(--ground) 32px);pointer-events:none}.wide .floor{display:none}
 .app:not(.wide):not([data-tab=now]) :is(.pick,.car,.read,.head p){display:none}.app:not(.wide):not([data-tab=now]) .head{align-items:center;min-height:calc(60px + var(--top));padding-top:calc(8px + var(--top));padding-bottom:8px}.app:not(.wide):not([data-tab=now]) .head h1{font-size:23px}.app:not(.wide):not([data-tab=now]) .who{align-items:center}.app:not(.wide):not([data-tab=now]) .menu{margin-top:0}
 .app:not(.wide):not([data-tab=now]) .state{display:flex;gap:8px;align-items:baseline}
 /* a narrow phone has no room for name and state side by side: the state gets its own line */
@@ -283,7 +287,7 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .cols>*{flex:1;max-width:130px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:14px;line-height:1.2}.cols .weak i{opacity:.55;border:1px dashed rgba(243,245,246,.7)}
 .cols button{background:none;padding:0;border-radius:8px;font-weight:400;min-height:0}.cols button i{background:color-mix(in srgb,var(--c) 66%,var(--ground))}.cols button:hover i{background:color-mix(in srgb,var(--c) 80%,var(--ground))}.cols button[aria-pressed=true] i{background:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 35%,transparent)}.cols button[aria-pressed=true] span{color:var(--ink);font-weight:600}
 /* the usual month, as a line across the columns */
-.cols>.avg{position:absolute;left:0;right:0;max-width:none;height:0;display:block;border-top:1px dashed rgba(243,245,246,.5);pointer-events:none}.usual{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px}.usual i{width:18px;border-top:1px dashed rgba(243,245,246,.6)}
+.cols>.avg{position:absolute;left:0;right:0;max-width:none;height:0;display:block;border-top:1px dashed rgba(243,245,246,.5);pointer-events:none}.usual{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px}.usual i{width:18px;border-top:1px dashed rgba(243,245,246,.6)}.usual.wall{margin-top:0}.usual.wall i{visibility:hidden}
 .block>.cols{margin-top:16px}.cols+.note{margin-top:14px}.cols i{display:block;border-radius:7px 7px 3px 3px;margin-top:6px;transition:height .45s cubic-bezier(.3,.8,.3,1),background-color .2s}.cols i+i{margin-top:2px;border-radius:3px}.cols span{color:var(--dim);margin-top:9px;font-size:13px;height:16px;line-height:16px}.cols em{font-weight:600;font-style:normal;font-stretch:85%}
 .cols i[data-s]{display:flex;align-items:center;justify-content:center;font-style:normal}.cols i b{position:relative;z-index:1;padding:1px 0;background:inherit;font-size:11px;line-height:1;font-stretch:85%;color:var(--ground)}.cols i small{font-size:.8em;font-weight:500}.cols{container:cols/inline-size}@container cols (max-width:340px){.cols i b.all small{display:none}}
 .mix{display:flex;gap:18px;margin-top:6px;font-size:15px;color:var(--ink)}.mix span{display:inline-flex;align-items:center;gap:7px}.mix i{width:10px;height:10px;border-radius:3px;background:var(--c)}
@@ -355,7 +359,7 @@ const HTML = (t) => `<style>${CSS}</style><div class="app" id="app" data-tab="no
   <dl class="spec" id="battF"></dl></div>
 </main>
 <p class="foot">${t.foot}</p></div></div>
-<nav class="tabs" id="tabs" role="tablist" aria-label="${t.views}">${Object.keys(t.tabs).map((k) => `<button role="tab" id="t-${k}" data-tab="${k}" aria-controls="p-${k}" aria-selected="${k === "now"}" tabindex="${k === "now" ? 0 : -1}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${t.tabs[k]}</button>`).join("")}</nav></div>
+<nav class="tabs" id="tabs" role="tablist" aria-label="${t.views}">${Object.keys(t.tabs).map((k) => `<button role="tab" id="t-${k}" data-tab="${k}" aria-controls="p-${k}" aria-selected="${k === "now"}" tabindex="${k === "now" ? 0 : -1}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${t.tabs[k]}</button>`).join("")}</nav><div class="floor" aria-hidden="true"></div></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="dlg"><header><div><h3 id="dt"></h3><p class="note" id="ds" style="margin:2px 0 0"></p></div><button class="x" id="dc" aria-label="${t.close}">${CROSS}</button></header><div class="seg" id="view" hidden></div><div class="way" id="way"></div><p class="legend" id="spl" hidden></p><p class="note" id="dn"></p><div id="fl" hidden></div><div class="fig" id="df" hidden></div></div></dialog>
 <dialog id="ed" aria-labelledby="et"><div class="dlg edit"><header><h3 id="et">${t.photoT}</h3><button class="x" id="ec" aria-label="${t.close}">${CROSS}</button></header><div id="eb" style="display:contents"></div><p class="note" id="ex" role="alert" hidden></p></div>
 <input type="file" id="ef" accept="image/*" hidden></dialog>`;
@@ -1032,12 +1036,17 @@ class DriveCockpitPanel extends HTMLElement {
     const pct = (v) => `${this._n(v)}${this._lang.startsWith("de") ? "\u00a0" : ""}%`, mix = share(shown);
     const legend = mix ? `<span class="mix">${[["port", "AC"], ["turn", "DC"]].map(([c, name]) => `<span><i style="--c:var(--${c})"></i>${name} ${pct(mix[c])}</span>`).join("")}</span>` : "";
     const more = key === "kwh" && shown.lost > 0 ? t.lossOf(`${this._n(shown.lost)}\u00a0kWh`) : "";
-    // The usual month, from the months that are over, in the measure named above the columns.
+    // The usual month, from the months that are over, in the measure named above the columns. Consumption is a
+    // ratio: all their energy over all the kilometres it was measured on, not the mean of the columns.
     const len = this._units.length, value = { km: (m) => (m.distance || 0) * this._k, wh: (m) => Math.max(0, m.consumption || 0) / this._k, eur: (m) => m.cost || 0, kwh: (m) => (m.ac || 0) + (m.dc || 0) };
-    const past = rows.filter((m) => !this._running(m.month)).map(value[key]).filter((v) => v > 0);
-    const usual = past.length > 1 ? past.reduce((a, b) => a + b, 0) / past.length : 0;
+    const past = rows.filter((m) => !this._running(m.month) && value[key](m) > 0), weight = key === "wh" ? (m) => m.counted : () => 1;
+    const total = (of) => past.reduce((a, m) => a + of(m), 0);
+    const usual = past.length > 1 ? total((m) => value[key](m) * weight(m)) / total(weight) : 0;
+    // The same as it left the wall, with the charging loss of the picture under "Laden".
+    const { slow, fast } = this._stats.flow, drawn = slow.drawn + fast.drawn, added = slow.added + fast.added;
+    const wall = key === "wh" && added > 0 && drawn > added ? (usual * drawn) / added : 0;
     const unit = { km: (v) => `${this._n(v)}\u00a0${len}`, wh: (v) => `${this._n(v)}\u00a0Wh/${len}`, eur: (v) => this._money(v), kwh: (v) => `${this._n(v)}\u00a0kWh` };
-    $(`${id}R`).innerHTML = `<b>${say[key](shown)}</b>${[this._sofar(shown.month), more].filter(Boolean).join(", ")}${legend}${usual ? `<span class="usual"><i></i>Ø ${unit[key](usual)}</span>` : ""}`;
+    $(`${id}R`).innerHTML = `<b>${say[key](shown)}</b>${[this._sofar(shown.month), more].filter(Boolean).join(", ")}${legend}${usual ? `<span class="usual"><i></i>Ø ${unit[key](usual)}</span>` : ""}${wall ? `<span class="usual wall"><i></i>${t.withLoss(unit.wh(wall))}</span>` : ""}`;
     $(`${id}C`).classList.toggle("many", rows.length > 9);
     $(`${id}C`).innerHTML = rows.map((m) => {
       const of = share(m), column = parts[key](m).filter((p) => p[0] > 0).map(([v, c]) => {

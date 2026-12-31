@@ -222,6 +222,7 @@ async def stats(db: Database, car: int, kind: str, tz: str) -> dict[str, Any]:
         ),
         db.fetch(
             f"""SELECT to_char({month_d}, 'YYYY-MM') AS month, sum(d.distance) AS distance, count(*) AS drives,
+                   sum(d.distance) FILTER (WHERE {used} IS NOT NULL) AS counted,
                    {average} AS consumption {done} GROUP BY 1 ORDER BY 1""",
             car,
             tz,
