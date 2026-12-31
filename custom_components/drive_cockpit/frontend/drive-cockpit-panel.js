@@ -199,7 +199,7 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .pin.tip{--l:4cqw}.pin.tip.up{transform:translateY(var(--l))}.pin.tip.dn{transform:translateY(calc(-100% - var(--l)))}
 .pin.flip{padding:0 8px 0 0;text-align:right}.pin.flip::before{left:auto;right:0}.pin.tip.flip.up{transform:translate(-100%,var(--l))}.pin.tip.flip.dn{transform:translate(-100%,calc(-100% - var(--l)))}
 .read{position:relative;z-index:3;margin-top:calc(-1*min(7cqw,var(--cap)*.065));padding:0 var(--pad) 28px}.drawn+.read{margin-top:22px}.car-ctl{margin-top:18px}.car-ctl button{font-size:15px}
-@media (max-height:520px){.app:not(.wide) .pct{font-size:44px}.app:not(.wide) .cap{height:76px}.app:not(.wide) .mine{margin-top:12px}.app:not(.wide) .mine b{font-size:19px}.app:not(.wide) .read{padding-bottom:24px}}
+@media (max-height:520px){.app:not(.wide) .pct{font-size:44px}.app:not(.wide) .capsule{height:76px}.app:not(.wide) .mine{margin-top:12px}.app:not(.wide) .mine b{font-size:19px}.app:not(.wide) .read{padding-bottom:24px}}
 /* phone held sideways: the car and its battery sit side by side */
 @media (max-height:520px) and (min-width:560px){
 .app:not(.wide)[data-tab=now] .cock{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;--cap:calc(100svh - 166px)}
@@ -210,19 +210,19 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 }
 .rng em{display:block;font-style:normal;font-weight:600;color:var(--tail)}.read.low .pct{color:var(--tail)}.read.low .pct small{color:inherit}
 .pct,.huge{font-weight:500;font-stretch:82%;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.pct{font-size:56px;line-height:1}.pct small{font-size:.4em;font-weight:400;margin-left:.08em;letter-spacing:0;color:var(--dim)}
-.rng{color:var(--dim);line-height:1.2;font-size:14px}.rng b{display:block;font-size:28px;line-height:1.1;color:var(--ink)}.bare .cap{display:none}
+.rng{color:var(--dim);line-height:1.2;font-size:14px}.rng b{display:block;font-size:28px;line-height:1.1;color:var(--ink)}.bare .capsule{display:none}
 /* the battery is one capsule: the level fills it, percentage and range stand inside. The words are there twice,
    light on the dark ground and dark where the fill is under them, and both copies are cut at the same edge. */
-.cap{--level:0%;position:relative;height:96px;border-radius:28px;overflow:hidden;background:rgba(213,230,238,.09)}
-.cap>i{position:absolute;inset:0 auto 0 0;width:var(--level);background:linear-gradient(90deg,#3d8fe0,#9bd6ff);overflow:hidden;transition:width .8s}
-.cap>div{position:absolute;inset:0;display:flex;align-items:center;gap:18px;padding:0 24px;white-space:nowrap}
-.cap>.ink{color:var(--ground);clip-path:inset(0 calc(100% - var(--level)) 0 0);transition:clip-path .8s}
-.cap>.ink :is(.pct,.pct small,.rng,.rng b,.rng em){color:inherit}
-@container (max-width:360px){.cap>div{gap:12px;padding:0 18px}.cap .pct{font-size:48px}}
+.capsule{--level:0%;position:relative;height:96px;border-radius:28px;overflow:hidden;background:rgba(213,230,238,.09)}
+.capsule>i{position:absolute;inset:0 auto 0 0;width:var(--level);background:linear-gradient(90deg,#3d8fe0,#9bd6ff);overflow:hidden;transition:width .8s}
+.capsule>div{position:absolute;inset:0;display:flex;align-items:center;gap:18px;padding:0 24px;white-space:nowrap}
+.capsule>.ink{color:var(--ground);clip-path:inset(0 calc(100% - var(--level)) 0 0);transition:clip-path .8s}
+.capsule>.ink :is(.pct,.pct small,.rng,.rng b,.rng em){color:inherit}
+@container (max-width:360px){.capsule>div{gap:12px;padding:0 18px}.capsule .pct{font-size:48px}}
 /* nearly empty, the edge of the fill would cut the number in two: a tint of red instead, under words of one colour */
-.read.low .cap>i{background:rgba(255,87,66,.25)}.read.low .cap>.ink{display:none}.read.low .cap .rng em{color:#ffa094}
-.charging .cap>i{background:linear-gradient(90deg,#1c9c7c,#8af2d3)}
-.charging .cap>i::after{content:"";position:absolute;inset:0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:run 2.2s linear infinite}@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+.read.low .capsule>i{background:rgba(255,87,66,.25)}.read.low .capsule>.ink{display:none}.read.low .capsule .rng em{color:#ffa094}
+.charging .capsule>i{background:linear-gradient(90deg,#1c9c7c,#8af2d3)}
+.charging .capsule>i::after{content:"";position:absolute;inset:0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:run 2.2s linear infinite}@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
 /* what the car needs over all drives, and how far the battery gets with that */
 .mine{display:flex;justify-content:space-between;gap:16px;margin-top:18px;color:var(--dim);font-size:14px;line-height:1.3}.mine p+p{text-align:right}.mine span{display:block;text-wrap:balance}.mine b{display:block;color:var(--ink);font-size:22px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}
 /* away from "now" on a phone, the header carries the capsule in small */
@@ -338,7 +338,7 @@ const HTML = (t) => `<style>${CSS}</style><div class="app" id="app" data-tab="no
   <div class="pick seg" id="cars" hidden></div>
   <div class="car" id="car" role="img" aria-label="${t.car}"></div>
   <div class="read" id="read" hidden>
-    <div class="cap" id="bat" role="group"><i id="fill" aria-hidden="true"></i>
+    <div class="capsule" id="bat" role="group"><i id="fill" aria-hidden="true"></i>
       <div id="light"><div class="pct"><span id="pc"></span><small>%</small></div><p class="rng"><b id="rg"></b><span id="rg2"></span><em id="warn" hidden>${t.low}</em></p></div>
       <div class="ink" id="ink" aria-hidden="true"></div></div>
     <div class="mine" id="mine" hidden><p><b id="mineC"></b><span id="mineCL"></span></p><p id="mineR"><b></b><span>${t.reach}</span></p></div>
