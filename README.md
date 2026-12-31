@@ -83,6 +83,10 @@ comes first, and these files are never changed.
 ## Notes
 
 - Consumption is the usual estimate from lost range and the car's efficiency value.
+- The month view also gives your usual consumption with charging loss, and with loss and
+  standby use: everything that came from the charger, divided by all kilometres of the
+  finished months. That last value appears from 3,000 recorded kilometres. What a wallbox
+  or cable loses before the car is not in it.
 - The distance left at your own average goes down to 0 %. The average covers every season,
   so in winter you will likely get less. It appears after 100 recorded kilometres.
 - A charge or drive that TeslaMate never closed is not counted.

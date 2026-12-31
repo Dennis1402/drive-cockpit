@@ -34,6 +34,7 @@ const TEXT = {
     slowLoss: "Verlust beim langsamen Laden", fastLoss: "Verlust am Schnelllader", perKwh: "pro kWh",
     monthW: "Ohne Verluste beim Stehen und Laden.", monthE: "Grün ist AC (langsames Laden), Gelb DC (Schnelllader), Grau der Verlust. Die Prozente sind Anteile an der geladenen Energie.",
     withLoss: (v) => `≈\u00a0${v} mit Ladeverlust`,
+    withStandby: (v) => `≈\u00a0${v} mit Ladeverlust und Standverbrauch`,
     per100: (c, u) => `${c} pro 100 ${u}`,
     unpriced: (n) => ` ${n === 1 ? "Eine Ladung hat" : `${n} Ladungen haben`} in TeslaMate noch keinen Preis.`,
     priceT: "Preis pro kWh", priceW: "Gerechnet mit dem Strom aus der Säule, also mit dem, was du bezahlst. Fehlt dieser Wert, zählt die Energie im Akku.", noPrice: "ohne Preis", inCharges: (e, n) => `${e} in ${n} ${n === 1 ? "Ladung" : "Ladungen"}`,
@@ -94,6 +95,7 @@ const TEXT = {
     slowLoss: "Lost when charging slowly", fastLoss: "Lost at fast chargers", perKwh: "per kWh",
     monthW: "Without losses while parked or charging.", monthE: "Green is AC (slow charging), yellow DC (fast charging), grey is lost. The percentages are shares of the energy charged.",
     withLoss: (v) => `≈\u00a0${v} with charging loss`,
+    withStandby: (v) => `≈\u00a0${v} with charging loss and standby use`,
     per100: (c, u) => `${c} per 100 ${u}`,
     unpriced: (n) => ` ${n === 1 ? "One charge has" : `${n} charges have`} no price in TeslaMate yet.`,
     priceT: "Price per kWh", priceW: "Based on the energy from the charger, which is what you pay for. If that value is missing, the energy in the battery counts.", noPrice: "no price", inCharges: (e, n) => `${e} in ${n} ${n === 1 ? "charge" : "charges"}`,
@@ -295,7 +297,7 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .cols>*{flex:1;max-width:130px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:14px;line-height:1.2}.cols .weak i{opacity:.55;border:1px dashed rgba(243,245,246,.7)}
 .cols button{background:none;padding:0;border-radius:8px;font-weight:400;min-height:0}.cols button i{background:color-mix(in srgb,var(--c) 66%,var(--ground))}.cols button:hover i{background:color-mix(in srgb,var(--c) 80%,var(--ground))}.cols button[aria-pressed=true] i{background:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 35%,transparent)}.cols button[aria-pressed=true] span{color:var(--ink);font-weight:600}
 /* the usual month, as a line across the columns */
-.cols>.avg{position:absolute;left:0;right:0;max-width:none;height:0;display:block;border-top:1px dashed rgba(243,245,246,.5);pointer-events:none}.usual{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px}.usual i{width:18px;border-top:1px dashed rgba(243,245,246,.6)}.usual.wall{margin-top:0}.usual.wall i{visibility:hidden}
+.cols>.avg{position:absolute;left:0;right:0;max-width:none;height:0;display:block;border-top:1px dashed rgba(243,245,246,.5);pointer-events:none}.usual{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px}.usual i{flex:none;width:18px;border-top:1px dashed rgba(243,245,246,.6)}.usual.wall{margin-top:0}.usual.wall i{visibility:hidden}
 .block>.cols{margin-top:16px}.cols+.note{margin-top:14px}.cols i{display:block;border-radius:7px 7px 3px 3px;margin-top:6px;transition:height .45s cubic-bezier(.3,.8,.3,1),background-color .2s}.cols i+i{margin-top:2px;border-radius:3px}.cols span{color:var(--dim);margin-top:9px;font-size:13px;height:16px;line-height:16px}.cols em{font-weight:600;font-style:normal;font-stretch:85%}
 .cols i[data-s]{display:flex;align-items:center;justify-content:center;font-style:normal}.cols i b{position:relative;z-index:1;padding:1px 0;background:inherit;font-size:11px;line-height:1;font-stretch:85%;color:var(--ground)}.cols i small{font-size:.8em;font-weight:500}.cols{container:cols/inline-size}@container cols (max-width:340px){.cols i b.all small{display:none}}
 .mix{display:flex;gap:18px;margin-top:6px;font-size:15px;color:var(--ink)}.mix span{display:inline-flex;align-items:center;gap:7px}.mix i{width:10px;height:10px;border-radius:3px;background:var(--c)}
@@ -1058,8 +1060,13 @@ class DriveCockpitPanel extends HTMLElement {
     // The same as it left the wall, with the charging loss of the picture under "Laden".
     const { slow, fast } = this._stats.flow, drawn = slow.drawn + fast.drawn, added = slow.added + fast.added;
     const wall = key === "wh" && added > 0 && drawn > added ? (usual * drawn) / added : 0;
+    // With the standby use as well: all that came from the charger over all kilometres, of the finished months. Only
+    // over a long way does what is left in the battery hardly matter.
+    const over = rows.filter((m) => !this._running(m.month)), sumOver = (of) => over.reduce((a, m) => a + of(m), 0);
+    const km = sumOver((m) => m.distance || 0), energy = sumOver((m) => (m.ac || 0) + (m.dc || 0) + (m.lost || 0));
+    const all = wall && km >= 3000 ? (energy * 1000) / (km * this._k) : 0;
     const unit = { km: (v) => `${this._n(v)}\u00a0${len}`, wh: (v) => `${this._n(v)}\u00a0Wh/${len}`, eur: (v) => this._money(v), kwh: (v) => `${this._n(v)}\u00a0kWh` };
-    $(`${id}R`).innerHTML = `<b>${say[key](shown)}</b>${[this._sofar(shown.month), more].filter(Boolean).join(", ")}${legend}${usual ? `<span class="usual"><i></i>Ø ${unit[key](usual)}</span>` : ""}${wall ? `<span class="usual wall"><i></i>${t.withLoss(unit.wh(wall))}</span>` : ""}`;
+    $(`${id}R`).innerHTML = `<b>${say[key](shown)}</b>${[this._sofar(shown.month), more].filter(Boolean).join(", ")}${legend}${usual ? `<span class="usual"><i></i>Ø ${unit[key](usual)}</span>` : ""}${wall ? `<span class="usual wall"><i></i>${t.withLoss(unit.wh(wall))}</span>` : ""}${all && all >= usual ? `<span class="usual wall"><i></i>${t.withStandby(unit.wh(all))}</span>` : ""}`;
     $(`${id}C`).classList.toggle("many", rows.length > 9);
     $(`${id}C`).innerHTML = rows.map((m) => {
       const of = share(m), column = parts[key](m).filter((p) => p[0] > 0).map(([v, c]) => {
