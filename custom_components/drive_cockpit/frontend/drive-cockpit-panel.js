@@ -258,7 +258,9 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 .kind{display:inline-block;margin-left:5px;padding:4px 7px 3px;border-radius:7px;font-size:12px;line-height:1;font-style:normal;font-weight:600;color:#fff;background:linear-gradient(120deg,var(--g1),var(--g2));vertical-align:3px}
 /* a charge with no curve worth drawing: its part of the battery, as a strip */
 .row.c .span{grid-column:1/-1;position:relative;height:10px;margin:13px 0 7px;border-radius:5px;background:rgba(213,230,238,.1)}.span i{position:absolute;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#1c46c8,#2f86f0 60%,#7cc8ff);box-shadow:0 0 14px rgba(63,140,245,.4)}.span.dc i{background:linear-gradient(90deg,#b3400c,#f0620f 60%,#ffb45e);box-shadow:0 0 14px rgba(240,98,15,.4)}
-.block>.more{width:100%;margin-top:auto}.block>.list+.more{margin-top:auto}.list{margin-bottom:8px}
+.block>.more{width:100%;margin-top:auto}
+/* beside a taller card the rows share the height that is left, unless there are only a few */
+.list{flex:1;display:flex;flex-direction:column;margin-bottom:8px}.list li{display:grid}.list:has(>:nth-child(4))>li{flex:1 0 auto}.list .row.c{align-content:center}
 .spec div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;align-items:baseline}.spec dt{color:var(--dim)}.spec dd{font-weight:600;text-align:right}.spec small{display:block;font-weight:400;color:var(--dim);font-size:14px}.spec:empty{display:none}.block>.spec:last-child div:last-child{padding-bottom:0}.block>.top+.spec div:first-child{border-top:0}
 /* the four tyres, as seen from above */
 .tyres{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);grid-template-areas:"fl car fr" "rl car rr";gap:10px}.tyres dl{display:contents}.tyres .tile{grid-column:auto}.tyres [data-w=fl]{grid-area:fl}.tyres [data-w=fr]{grid-area:fr}.tyres [data-w=rl]{grid-area:rl}.tyres [data-w=rr]{grid-area:rr}.tyres>svg{grid-area:car;align-self:center;width:84px;height:150px}
