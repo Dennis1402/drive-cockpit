@@ -2,6 +2,8 @@
 
 [Deutsche Anleitung](README.de.md)
 
+> This project is an unofficial community tool and is not affiliated with, endorsed by, or supported by the official TeslaMate project.
+
 A page for your car in the Home Assistant sidebar, made from the data that you already
 collect with TeslaMate. Four views:
 

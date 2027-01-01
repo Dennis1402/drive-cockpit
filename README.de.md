@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+> This project is an unofficial community tool and is not affiliated with, endorsed by, or supported by the official TeslaMate project.
+
 Eine Seite für dein Auto in der Seitenleiste von Home Assistant, aus den Daten, die
 TeslaMate bei dir schon sammelt. Vier Ansichten:
 
