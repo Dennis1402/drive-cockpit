@@ -2,6 +2,8 @@
 
 const BASE = new URL(".", import.meta.url).href;
 const DAY = 864e5;
+// TeslaMate's trademark policy wants this sentence word for word, in every language.
+const DISCLAIMER = "This project is an unofficial community tool and is not affiliated with, endorsed by, or supported by the official TeslaMate project.";
 
 const TEXT = {
   de: {
@@ -56,7 +58,7 @@ const TEXT = {
     markP: (m) => ({ front: "Tipp auf jeden Scheinwerfer, den man sieht.", tail: "Tipp auf jedes Rücklicht, das man sieht.", inside: "Tipp dorthin, wo die Innentemperatur hinzeigen soll.", outside: "Tipp dorthin, wo die Außentemperatur hinzeigen soll." })[m] || "Tipp auf das Rad. Dort steht dann der Reifendruck.",
     markX: " Noch mal antippen entfernt den Punkt.", glow: "Lichtgröße",
     photoBad: "Dieses Bild lässt sich hier nicht öffnen. Nimm ein JPEG oder PNG.", photoFail: "Das Speichern hat nicht geklappt. Versuch es noch einmal.",
-    foot: "Drive Cockpit liest deine TeslaMate-Datenbank und ändert nichts daran. Kein Produkt von Tesla oder TeslaMate.",
+    foot: "Drive Cockpit liest deine TeslaMate-Datenbank und ändert nichts daran. Kein Produkt von Tesla.",
     loading: "Lade Daten …", retry: "Erneut versuchen",
     noCar: "TeslaMate kennt noch kein Auto. Melde dich dort zuerst an.", noData: "Sobald TeslaMate Fahrten und Ladungen aufzeichnet, erscheinen sie hier.",
     errors: {
@@ -117,7 +119,7 @@ const TEXT = {
     markP: (m) => ({ front: "Tap every headlight you can see.", tail: "Tap every tail light you can see.", inside: "Tap where the inside temperature should point.", outside: "Tap where the outside temperature should point." })[m] || "Tap the wheel. Its tyre pressure will stand there.",
     markX: " Tap a point again to remove it.", glow: "Light size",
     photoBad: "This picture cannot be opened here. Use a JPEG or PNG.", photoFail: "Saving did not work. Try again.",
-    foot: "Drive Cockpit reads your TeslaMate database and never changes it. Not a product of Tesla or TeslaMate.",
+    foot: "Drive Cockpit reads your TeslaMate database and never changes it. Not a product of Tesla.",
     loading: "Loading …", retry: "Try again",
     noCar: "TeslaMate does not know a car yet. Sign in there first.", noData: "Drives and charges appear here as soon as TeslaMate records them.",
     errors: {
@@ -261,7 +263,7 @@ button:hover{background:color-mix(in srgb,#fff 15%,transparent)}button:focus-vis
 /* what a colour or a line stands for, where it is used */
 .legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0;font-size:13px;color:var(--dim)}.legend span{display:inline-flex;align-items:center;gap:7px}.legend i{width:14px;height:3px;border-radius:2px;background:var(--c)}.legend .ramp{width:96px;height:6px;border-radius:3px}#cvL{justify-content:center;margin:2px 0 6px}.cap{color:var(--dim);font-size:14px}
 .keys{flex:none;flex-wrap:nowrap}.keys button{padding:0 15px;font-size:15px}.keys button[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 24%,var(--ground));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 45%,transparent)}
-.foot{font-size:14px;color:var(--dim);margin-top:44px}.msg{padding-top:34px;max-width:60ch}.msg button{margin-top:16px}
+.foot{font-size:14px;color:var(--dim);margin-top:44px}.foot span{display:block;margin-top:8px}.msg{padding-top:34px;max-width:60ch}.msg button{margin-top:16px}
 /* from the charger to the battery: as wide as the energy is much */
 .flow .ends{display:flex;justify-content:space-between;gap:16px;color:var(--dim)}.flow .ends span+span{text-align:right}.flow b{display:block;color:var(--ink);font-size:28px;line-height:1.15;font-weight:500;font-stretch:88%;letter-spacing:-.015em}
 .pipe{position:relative;height:104px;margin-top:14px;animation:pour .9s cubic-bezier(.3,.7,.2,1) backwards}.pipe svg{position:absolute;inset:0;width:100%;height:100%}.pipe i{position:absolute;inset:0 0 auto;border-radius:14px;background:linear-gradient(90deg,#14614f,#2bd0a6 60%,#a9f5de)}
@@ -369,7 +371,7 @@ const HTML = (t) => `<style>${CSS}</style><div class="app" id="app" data-tab="no
   ${block("sRange", t.battT, '<svg class="plot" id="ra" height="240" role="img"></svg>', t.why)}
   <dl class="spec" id="battF"></dl></div>
 </main>
-<p class="foot">${t.foot}</p></div></div>
+<p class="foot">${t.foot}<span lang="en">${DISCLAIMER}</span></p></div></div>
 <nav class="tabs" id="tabs" role="tablist" aria-label="${t.views}">${Object.keys(t.tabs).map((k) => `<button role="tab" id="t-${k}" data-tab="${k}" aria-controls="p-${k}" aria-selected="${k === "now"}" tabindex="${k === "now" ? 0 : -1}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${t.tabs[k]}</button>`).join("")}</nav><div class="floor" aria-hidden="true"></div></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="dlg"><header><div><h3 id="dt"></h3><p class="note" id="ds" style="margin:2px 0 0"></p></div><button class="x" id="dc" aria-label="${t.close}">${CROSS}</button></header><div class="seg" id="view" hidden></div><div class="way" id="way"></div><p class="legend" id="spl" hidden></p><p class="note" id="dn"></p><div id="fl" hidden></div><div class="fig" id="df" hidden></div></div></dialog>
 <dialog id="ed" aria-labelledby="et"><div class="dlg edit"><header><h3 id="et">${t.photoT}</h3><button class="x" id="ec" aria-label="${t.close}">${CROSS}</button></header><div id="eb" style="display:contents"></div><p class="note" id="ex" role="alert" hidden></p></div>

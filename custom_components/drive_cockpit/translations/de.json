@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "TeslaMate-Datenbank",
-        "description": "Drive Cockpit liest nur. Wie soll es hineinkommen?",
+        "description": "Drive Cockpit liest nur. Wie soll es hineinkommen?\n\nThis project is an unofficial community tool and is not affiliated with, endorsed by, or supported by the official TeslaMate project.",
         "menu_options": {
           "create": "Lesezugang anlegen (empfohlen)",
           "existing": "Ich habe schon einen Zugang"
@@ -43,7 +43,7 @@
       },
       "reconfigure": {
         "title": "Datenbank ändern",
-        "description": "Gib den Zugang ein, den TeslaMate für seine Datenbank nutzt. Daraus entsteht ein neuer Lesezugang, gespeichert wird nur der. Ein vorhandener Lesezugang geht auch.",
+        "description": "Gib den Zugang ein, den TeslaMate für seine Datenbank nutzt. Daraus entsteht ein neuer Lesezugang, gespeichert wird nur der. Ein vorhandener Lesezugang geht auch.\n\nThis project is an unofficial community tool and is not affiliated with, endorsed by, or supported by the official TeslaMate project.",
         "data": {
           "host": "Host",
           "port": "Port",
@@ -58,7 +58,7 @@
       },
       "reauth_confirm": {
         "title": "Neu an der Datenbank anmelden",
-        "description": "Die Datenbank hat den Lesezugang abgelehnt. Gib den Zugang ein, den TeslaMate für seine Datenbank nutzt. Daraus entsteht ein neuer Lesezugang, gespeichert wird nur der. Ein vorhandener Lesezugang geht auch.",
+        "description": "Die Datenbank hat den Lesezugang abgelehnt. Gib den Zugang ein, den TeslaMate für seine Datenbank nutzt. Daraus entsteht ein neuer Lesezugang, gespeichert wird nur der. Ein vorhandener Lesezugang geht auch.\n\nThis project is an unofficial community tool and is not affiliated with, endorsed by, or supported by the official TeslaMate project.",
         "data": {
           "username": "Benutzer",
           "password": "Passwort"

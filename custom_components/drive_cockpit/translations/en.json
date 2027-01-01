@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "TeslaMate database",
-        "description": "Drive Cockpit only reads. How should it get in?",
+        "description": "Drive Cockpit only reads. How should it get in?\n\nThis project is an unofficial community tool and is not affiliated with, endorsed by, or supported by the official TeslaMate project.",
         "menu_options": {
           "create": "Create a read-only access (recommended)",
           "existing": "I already have an access"
@@ -43,7 +43,7 @@
       },
       "reconfigure": {
         "title": "Change the database",
-        "description": "Enter the login that TeslaMate uses for its database. It creates a new read-only access, and only that one is stored. An existing read-only access works too.",
+        "description": "Enter the login that TeslaMate uses for its database. It creates a new read-only access, and only that one is stored. An existing read-only access works too.\n\nThis project is an unofficial community tool and is not affiliated with, endorsed by, or supported by the official TeslaMate project.",
         "data": {
           "host": "Host",
           "port": "Port",
@@ -58,7 +58,7 @@
       },
       "reauth_confirm": {
         "title": "Sign in to the database again",
-        "description": "The database refused the read-only access. Enter the login that TeslaMate uses for its database. It creates a new read-only access, and only that one is stored. An existing read-only access works too.",
+        "description": "The database refused the read-only access. Enter the login that TeslaMate uses for its database. It creates a new read-only access, and only that one is stored. An existing read-only access works too.\n\nThis project is an unofficial community tool and is not affiliated with, endorsed by, or supported by the official TeslaMate project.",
         "data": {
           "username": "User",
           "password": "Password"
