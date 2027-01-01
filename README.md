@@ -11,7 +11,8 @@ collect with TeslaMate. Four views:
   over all drives and how far the battery gets you with it, the last drive and charge, and
   this month beside the one before.
 - **Drives:** every road you have driven as a trail of light, each drive with a trail of
-  its own, months, and how much more the car needs in the cold.
+  its own, your consumption while driving and from the wall, months, and how much more the
+  car needs in the cold.
 - **Charging:** cost, how much energy came from the charger, how much reached the battery
   and how much was lost, price by place, each charge with its own curve, months, and
   your average at fast chargers.

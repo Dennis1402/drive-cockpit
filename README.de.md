@@ -11,7 +11,8 @@ TeslaMate bei dir schon sammelt. Vier Ansichten:
   Schnitt aller Fahrten und wie weit du damit noch kommst, die letzte Fahrt und Ladung,
   dazu dieser Monat neben dem vorigen.
 - **Fahrten:** alle gefahrenen Strecken als Lichtspur, jede Fahrt mit einer eigenen,
-  Monate, und wie viel mehr das Auto bei Kälte braucht.
+  dein Verbrauch beim Fahren und ab Steckdose, Monate, und wie viel mehr das Auto bei
+  Kälte braucht.
 - **Laden:** Kosten, wie viel Strom aus der Säule kam, wie viel davon im Akku ankam und
   wie viel verloren ging, Preis nach Ort, jede Ladung mit eigener Kurve, Monate und
   dein Durchschnitt am Schnelllader.
